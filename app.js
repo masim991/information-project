@@ -740,6 +740,18 @@ function setupJourney() {
     const previous = ids[index - 1] ? link(dict.previousPage, hrefFor(ids[index - 1])) : document.createElement('span');
     const next = ids[index + 1] ? link(dict.nextPage, hrefFor(ids[index + 1])) : document.createElement('span');
     pager.replaceChildren(previous, element('span', dict.pagePosition(index + 1, ids.length)), next);
+    // Page-edge tabs that stay at mid-height while a long page scrolls; mouse shortcuts for the pager above,
+    // so they are left out of the tab order and the accessibility tree.
+    const turners = document.querySelector('#' + name + '-turners');
+    if (!turners) return;
+    const edge = (id, mark, label, side) => {
+      if (!id) return element('span', '', 'page-turner ' + side);
+      const tab = link(mark, hrefFor(id), 'page-turner ' + side);
+      tab.tabIndex = -1;
+      tab.title = label + ' · ' + titleFor(id);
+      return tab;
+    };
+    turners.replaceChildren(edge(ids[index - 1], '‹', dict.previousPage, 'back'), edge(ids[index + 1], '›', dict.nextPage, 'onward'));
   }
 
   function renderInterview(article, id) {
@@ -756,6 +768,14 @@ function setupJourney() {
     article.replaceChildren(title, element('p', country, 'interview-country'), element('p', preview, 'page-lead'), transcript);
   }
 
+  // On a phone the books fold into one sideways row while reading; keep the open one in sight without moving the page.
+  function showPressedBook() {
+    const pressed = books.find(book => book.getAttribute('aria-pressed') === 'true');
+    const row = pressed?.parentElement;
+    if (row && row.scrollWidth > row.clientWidth) row.scrollLeft += pressed.getBoundingClientRect().left - row.getBoundingClientRect().left - 8;
+  }
+  new ResizeObserver(showPressedBook).observe(document.querySelector('.library-shelf'));
+
   function drawBook(state) {
     const mediaPage = state.book === 'videos' ? state.item : '';
     const oldMedia = mediaCards.find(card => !card.hidden)?.dataset.media;
@@ -766,6 +786,7 @@ function setupJourney() {
     bookReader.dataset.book = state.book || '';
     for (const book of books) book.setAttribute('aria-pressed', String(book.dataset.journeyBook === state.book));
     if (!state.book) return;
+    showPressedBook();
 
     const dict = strings();
     bookHeading.textContent = books.find(book => book.dataset.journeyBook === state.book).querySelector('strong').textContent;
@@ -804,7 +825,8 @@ function setupJourney() {
     const pageChanged = sceneChanged || old.book !== state.book || old.item !== state.item;
     current = state;
     // The 3D book is pulled out and opened first; its pages then become the HTML book in the same place.
-    const pulling = state.book && fromShelf && old.book !== state.book && !reduced.matches && !libraryCanvas.hidden;
+    // Switching books while one is open keeps the reading strip; the pull-out plays only from the full shelf.
+    const pulling = state.book && fromShelf && !old.book && !reduced.matches && !libraryCanvas.hidden;
     libraryStack.toggleAttribute('data-reading', Boolean(state.book) && !pulling);
     for (const scene of scenes) scene.hidden = scene.id !== state.scene;
     for (const step of document.querySelectorAll('[data-step]')) {
@@ -848,19 +870,29 @@ function setupJourney() {
         } else {
           focusTarget(document.querySelector('#explore-title'), false);
         }
-      } else if (fromShelf && old.book !== state.book && !reduced.matches && !document.querySelector('#library-scene').hidden) {
+      } else if (pulling) {
         // On a phone the HTML book buttons sit below the 3D shelf; bring the shelf into view so the pull-out is seen.
         if (matchMedia('(max-width: 760px)').matches) document.querySelector('#library-scene').scrollIntoView({ block: 'center', behavior: 'smooth' });
         const owner = document.activeElement;
         finishShelfReveal = () => {
           clearTimeout(revealBook);
           finishShelfReveal = null;
-          if (current === state) libraryStack.setAttribute('data-reading', '');
-          if (current === state && document.activeElement === owner) focusTarget(bookHeading, true);
+          if (current !== state) return;
+          libraryStack.setAttribute('data-reading', '');
+          // The shelf shrinks to its strip first; the title's position is only known once that is done.
+          const settle = () => { if (current === state && document.activeElement === owner) focusTarget(bookHeading, true); };
+          setTimeout(settle, reduced.matches ? 0 : 480);
         };
         revealBook = setTimeout(finishShelfReveal, 2600);
+      } else if (old.book === state.book) {
+        // Turning a page keeps the reader where they are; only a shorter page that ends above the screen pulls the view
+        // up to the book's last lines.
+        focusTarget(document.querySelector('#book-entry h3'), false);
+        if (bookReader.getBoundingClientRect().bottom < innerHeight * .75) {
+          bookReader.scrollIntoView({ block: 'end', behavior: reduced.matches ? 'instant' : 'smooth' });
+        }
       } else {
-        focusTarget(old.book === state.book ? document.querySelector('#book-entry h3') : bookHeading, true);
+        focusTarget(bookHeading, true);
       }
     }
     if (state.book && pageChanged) {

@@ -360,7 +360,10 @@ footer { margin-top: 40px; border-top: 1px solid #d5dfd4; padding-block: 21px; b
 /* Reading happens inside the opened book: cover boards in the book's own colour, contents on the
    left leaf, the entry on the right leaf, a soft gutter between. Text stays plain HTML at full size. */
 .open-book { margin-top: 14px; }
-.library-stack[data-reading] .library-scene { display: none; }
+.library-scene { transition: height .45s cubic-bezier(.2, .7, .2, 1); }
+/* While reading, the shelf stays as a strip above the book with the open book's slot empty. */
+.library-stack[data-reading] .library-scene { height: clamp(120px, 13vw, 176px); }
+@media (max-width: 760px) { .library-stack[data-reading] .library-scene { height: 96px; } }
 .library-stack[data-reading] .open-book { animation: book-open .6s cubic-bezier(.2, .7, .2, 1) both; transform-origin: 50% 0; }
 @keyframes book-open { from { opacity: 0; transform: perspective(1800px) rotateX(9deg) scale(.95); } }
 #book-reader { --book-ink: #544b38; }
@@ -375,7 +378,13 @@ footer { margin-top: 40px; border-top: 1px solid #d5dfd4; padding-block: 21px; b
 .book-spread > .reading-paper { box-shadow: inset 20px 0 24px -18px #5a46284d; }
 .book-heading { display: grid; gap: 2px; margin: 0 0 16px; padding-bottom: 12px; border-bottom: 2px solid #c9b88f; }
 .book-heading h2 { margin: 0; color: var(--book-ink); font-size: clamp(1.45rem, 2.6vw, 2rem); line-height: 1.2; }
-.book-heading a { justify-self: start; font-size: .92rem; }
+.book-heading .book-close { justify-self: start; gap: 8px; margin-top: 8px; padding: 0 16px 0 12px; border-radius: 999px; background: var(--book-ink); color: #fff8e6; font-size: .95rem; text-decoration: none; box-shadow: 0 2px 0 #0003; }
+.book-heading .book-close:hover { filter: brightness(1.15); }
+.book-heading .book-close { padding-block: 6px; line-height: 1.25; word-break: keep-all; }
+:lang(ja) .book-heading .book-close { word-break: auto-phrase; }
+.book-heading .book-close:focus-visible { outline: 3px solid #1f6f4f; outline-offset: 3px; }
+/* Desktop: the title, close button and contents stay in view down a long page. */
+@media (min-width: 761px) { .leaf-hold { position: sticky; top: 16px; } }
 .reading-article dl { margin: 14px 0 22px; }
 .reading-article dt { border-top: 1px solid #d6d2bf; padding-top: 13px; margin-top: 14px; font-weight: 800; }
 .reading-article dd { margin: 6px 0 0; }
@@ -524,4 +533,21 @@ footer { margin-top: 40px; border-top: 1px solid #d5dfd4; padding-block: 21px; b
 .media-body .bus-stops { margin: 0 0 8px; color: inherit; line-height: 1.6; }
 .media-body .bus-source { margin: 0 0 14px; font-size: .85rem; }
 
-@media (prefers-reduced-motion: reduce) { .library-stack[data-reading] .open-book { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .library-stack[data-reading] .open-book { animation: none; } .library-scene { transition: none; } }
+/* Page-edge tabs: ride at mid-screen down a long page, like a thumb at the page corner. */
+.page-turners { position: absolute; z-index: 3; inset: 0; display: flex; justify-content: space-between; align-items: flex-start; padding: 150px 0 24px; pointer-events: none; }
+.page-turner { position: sticky; top: calc(50vh - 34px); display: grid; place-items: center; width: 40px; height: 68px; pointer-events: auto; border-radius: 8px; background: var(--book-ink); color: #fff8e6; font-size: 1.9rem; line-height: 1; text-decoration: none; box-shadow: 0 4px 12px #1d17104d; opacity: .9; transition: opacity .15s, transform .15s; }
+.page-turner.back { transform: translateX(-50%); }
+.page-turner.onward { transform: translateX(50%); }
+.page-turner:hover { opacity: 1; }
+.page-turner.back:hover { transform: translateX(-50%) scale(1.06); }
+.page-turner.onward:hover { transform: translateX(50%) scale(1.06); }
+span.page-turner { visibility: hidden; }
+@media (max-width: 760px) { .page-turners { display: none; } } /* phones keep the sticky pager at the bottom */
+/* Phones while reading: the five book buttons fold into one scrolling row of titles so the page starts sooner. */
+@media (max-width: 760px) {
+  .library-stack[data-reading] .library-scene:not([hidden]) + .library-shelf { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .library-stack[data-reading] .library-scene:not([hidden]) + .library-shelf .guide-book { flex: none; min-height: 44px; }
+  .library-stack[data-reading] .library-scene:not([hidden]) + .library-shelf .book-cover { padding: 0 12px; display: flex; align-items: center; min-height: 44px; }
+  .library-stack[data-reading] .library-scene:not([hidden]) + .library-shelf .book-cover > span { display: none; }
+}

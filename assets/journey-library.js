@@ -5,6 +5,7 @@
 
   const canvas = document.querySelector('#library-scene');
   const shelf = document.querySelector('.library-shelf');
+  const stack = document.querySelector('.library-stack');
   if (!canvas || !shelf) return;
 
   const buttons = [...shelf.querySelectorAll('.guide-book')];
@@ -370,15 +371,31 @@
       return tocRows.find(row => row.book === books.indexOf(open) && y >= row.top && y < row.bottom)?.link || null;
     }
 
+    // While a book is read the canvas shrinks to a strip; the camera keeps the full-shelf framing and the strip is a
+    // window onto the book row, so the shelf looks the same, only cropped.
+    let shelfAspect = 0;
+    const rowCentre = new THREE.Vector3();
     function resize() {
       if (!enabled) return;
       const { clientWidth: width, clientHeight: height } = canvas;
       if (!width || !height) return;
       renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65));
       renderer.setSize(width, height, false);
-      camera.aspect = width / height;
+      const strip = stack?.hasAttribute('data-reading');
+      // The full shelf's height rule from style.css (.library-scene), so a window resize while reading keeps the framing.
+      shelfAspect = width / THREE.MathUtils.clamp(innerWidth * .37, 225, 500);
+      camera.aspect = shelfAspect;
       camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.max(1.91, 4.35 / camera.aspect) / 8.7));
+      camera.clearViewOffset();
+      if (strip) {
+        const fullHeight = width / shelfAspect;
+        camera.updateProjectionMatrix();
+        const rowY = (1 - rowCentre.set(0, bookHeight / 2 + .17, 0).project(camera).y) / 2 * fullHeight;
+        camera.setViewOffset(width, fullHeight, 0, THREE.MathUtils.clamp(rowY - height / 2, 0, fullHeight - height), width, height);
+      }
       camera.updateProjectionMatrix();
+      // setSize clears the canvas; draw now so the strip does not flash blank while its height animates.
+      renderer.render(scene, camera);
       requestDraw();
     }
 
@@ -404,12 +421,15 @@
       // Narrow views have less headroom, so the open book comes forward less and is not cut off at the top.
       const reach = THREE.MathUtils.clamp((camera.aspect - 1.2) / 1.6, 0, 1);
       const selectedIndex = books.findIndex(book => book.button.getAttribute('aria-pressed') === 'true');
+      // In the reading strip the book being read closes and stays half out of its slot, marking the open book.
+      const reading = stack?.hasAttribute('data-reading');
       const returning = !reduced.matches && books.some((book, index) => index !== selectedIndex && book.progress > .27);
       books.forEach((book, index) => {
         const selected = index === selectedIndex && !returning;
-        const target = selected ? 1 : 0;
+        const target = selected ? (reading ? .3 : 1) : 0;
         const speed = selected ? 1.03 : 1.55;
-        book.progress = reduced.matches ? target : THREE.MathUtils.clamp(book.progress + (selected ? 1 : -1) * elapsed * speed, 0, 1);
+        const step = elapsed * speed;
+        book.progress = reduced.matches ? target : book.progress + THREE.MathUtils.clamp(target - book.progress, -step, step);
         const pull = THREE.MathUtils.smoothstep(book.progress, 0, .37);
         const turn = THREE.MathUtils.smoothstep(book.progress, .30, .69);
         const open = THREE.MathUtils.smoothstep(book.progress, .64, 1);
@@ -476,6 +496,7 @@
     });
     reduced.addEventListener('change', requestDraw);
     stateWatcher.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    if (stack) stateWatcher.observe(stack, { attributes: true, attributeFilter: ['data-reading'] });
     buttons.forEach(button => stateWatcher.observe(button, { attributes: true, attributeFilter: ['aria-pressed'] }));
     const pageWatcher = new MutationObserver(queuePages);
     for (const id of ['#book-entry', '#book-contents']) {

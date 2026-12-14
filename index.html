@@ -102,11 +102,14 @@
       <section id="book-reader" class="open-book" aria-labelledby="book-title" hidden>
         <div class="reading-spread book-spread">
           <div class="book-leaf">
-            <div class="book-heading"><h2 id="book-title" tabindex="-1"></h2><a href="#explore" data-journey-link data-t="returnBooks">책 덮고 책장으로</a></div>
-            <nav class="reading-contents" id="book-contents" aria-label="책 목차" data-aria="bookContents"></nav>
+            <div class="leaf-hold">
+              <div class="book-heading"><h2 id="book-title" tabindex="-1"></h2><a class="book-close" href="#explore" data-journey-link><span aria-hidden="true">←</span><span data-t="returnBooks">책 덮고 책장으로</span></a></div>
+              <nav class="reading-contents" id="book-contents" aria-label="책 목차" data-aria="bookContents"></nav>
+            </div>
           </div>
           <div class="reading-paper" id="book-paper">
             <div class="paper-turn" aria-hidden="true" inert></div>
+            <div class="page-turners" id="book-turners" aria-hidden="true"></div>
             <article class="reading-article" id="book-entry"></article>
             <div id="watch" class="book-media" hidden>
         <article class="media-item" data-media="bus" hidden>
