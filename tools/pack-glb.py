@@ -11,7 +11,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODELS = {name: f'{name}/{name}.glb' for name in ('aircraft', 'documents', 'bookshelf')}
 MODELS.update({name: f'env/{name}.glb' for name in ('desk', 'hangar', 'tower')})
 # Background textures from blender/env: source, target, longest side.
-TEXTURES = [('env/trees.png', 'trees.webp', 1024), ('env/terrazzo_color.jpg', 'terrazzo.webp', 1024)]
+TEXTURES = [('env2/trees.png', 'trees.webp', 1024), ('env/terrazzo_color.jpg', 'terrazzo.webp', 1024),
+            ('env2/canopy.jpg', 'canopy.webp', 1024), ('env2/canopy_height.png', 'canopy-height.webp', 512)]
 
 
 def read_glb(path):

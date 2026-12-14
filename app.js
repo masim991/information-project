@@ -102,7 +102,7 @@ const journeyCopy = {
     arrivalTitle: '부산외대에 도착했어요', arrivalIntro: '남산캠퍼스를 둘러보고, 도서관에서 첫 학기에 필요한 정보를 찾아보세요.',
     enterLibrary: '도서관으로 가기', libraryTitle: '유학 안내 도서관', libraryIntro: '책을 골라 단계별 안내를 보거나 궁금한 내용을 바로 검색하세요.',
     libraryReference: '부산외대 중앙도서관 시설 안내 ↗', journeyVisualCredit: '기내와 활주로는 연출 이미지이며, 3D 도서관은 부산외대 중앙도서관 시설 사진을 참고해 만들었습니다.',
-    bookSelection: '안내 책 선택', beforeTitle: '출발 준비', beforeTopics: '비자 · 주거 · 보증인', firstTitle: '첫 학기', firstTopics: '시간표 · 대사관 · 장학금', lifeTitle: '부산 생활', lifeTopics: '먹거리 · 나들이 · 알바',
+    bookSelection: '안내 책 선택', beforeTitle: '출발 준비', beforeTopics: '비자 · 주거 · 보증인', firstTitle: '첫 학기', firstTopics: '시간표 · 대사관 · 장학금', lifeTitle: '부산 생활', lifeTopics: '맛집 · 나들이 · 축제 · 알바',
     study: '국립국제교육원 Study in Korea', mofa: '외교부', busan: '부산광역시', visit: '비짓부산',
   },
   ja: {
@@ -112,7 +112,7 @@ const journeyCopy = {
     arrivalTitle: '釜山外大に到着しました', arrivalIntro: '南山キャンパスを見て、図書館で最初の学期に必要な情報を探しましょう。',
     enterLibrary: '図書館へ行く', libraryTitle: '留学ガイド図書館', libraryIntro: '本を選んで留学の段階ごとに調べるか、気になることを検索できます。',
     libraryReference: '釜山外国語大学の中央図書館案内 ↗', journeyVisualCredit: '機内と滑走路はイメージです。3D図書館は釜山外国語大学の中央図書館の施設写真を参考に制作しました。',
-    bookSelection: 'ガイドの本を選ぶ', beforeTitle: '出発準備', beforeTopics: 'ビザ・住まい・保証人', firstTitle: '最初の学期', firstTopics: '時間割・大使館・奨学金', lifeTitle: '釜山での生活', lifeTopics: '食事・観光・アルバイト',
+    bookSelection: 'ガイドの本を選ぶ', beforeTitle: '出発準備', beforeTopics: 'ビザ・住まい・保証人', firstTitle: '最初の学期', firstTopics: '時間割・大使館・奨学金', lifeTitle: '釜山での生活', lifeTopics: 'グルメ・観光・祭り・アルバイト',
     study: '国立国際教育院 Study in Korea', mofa: '韓国外務省', busan: '釜山広域市', visit: 'Visit Busan',
   },
   en: {
@@ -122,7 +122,7 @@ const journeyCopy = {
     arrivalTitle: 'Welcome to BUFS', arrivalIntro: 'Look around Namsan Campus, then head to the library for your first-semester essentials.',
     enterLibrary: 'Go to the library', libraryTitle: 'Study Abroad Library', libraryIntro: 'Pick a book for your stage of the journey, or search across all guides.',
     libraryReference: 'BUFS Central Library facilities ↗', journeyVisualCredit: 'The cabin and runway are illustrative scenes. The 3D library was inspired by photographs of the BUFS Central Library.',
-    bookSelection: 'Choose a guidebook', beforeTitle: 'Before you go', beforeTopics: 'Visas, housing, guarantors', firstTitle: 'First semester', firstTopics: 'Timetables, embassies, funding', lifeTitle: 'Life in Busan', lifeTopics: 'Food, outings, part-time work',
+    bookSelection: 'Choose a guidebook', beforeTitle: 'Before you go', beforeTopics: 'Visas, housing, guarantors', firstTitle: 'First semester', firstTopics: 'Timetables, embassies, funding', lifeTitle: 'Life in Busan', lifeTopics: 'Food, outings, festivals, work',
     study: 'Study in Korea · NIIED', mofa: 'Ministry of Foreign Affairs', busan: 'Busan Metropolitan City', visit: 'Visit Busan',
   },
 };
@@ -475,7 +475,7 @@ function setupJourney() {
   const bookIds = {
     academics: ['timetable', 'library', 'events'],
     support: ['funding', 'notices', 'registration', 'embassy', 'insurance'],
-    life: ['food', 'outing', 'festival', 'work'],
+    life: ['food', 'outing', 'busan-spots', 'festival', 'busan-festivals', 'work'],
     videos: ['campus', 'bus'],
     interviews: siteContent.interviews.map((_, index) => 'interview-' + (index + 1)),
   };
@@ -1043,6 +1043,13 @@ function setLanguage(lang) {
   if (journeyHeading) penWrite(journeyHeading);
   document.querySelectorAll('[data-aria]').forEach(el => el.setAttribute(el.tagName === 'IMG' ? 'alt' : 'aria-label', dict[el.dataset.aria]));
   document.querySelectorAll('[data-lang]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.lang === lang)));
+  document.querySelectorAll('[data-languages]').forEach(picker => {
+    const name = picker.querySelector(`[data-lang="${lang}"]`).textContent;
+    const current = picker.querySelector('.lang-current');
+    current.textContent = name;
+    current.lang = lang;
+    picker.querySelector('summary').setAttribute('aria-label', `${dict.language}: ${name}`);
+  });
   document.querySelectorAll('[data-localized-link]').forEach(link => {
     const url = new URL(link.href);
     if (lang !== 'ko') url.searchParams.set('lang', lang);
@@ -1063,7 +1070,25 @@ document.querySelectorAll('[data-lang]').forEach(el => el.addEventListener('clic
     history.replaceState(null, '', url);
   }
   setLanguage(lang);
+  const picker = el.closest('[data-languages]');
+  if (picker) {
+    picker.open = false;
+    picker.querySelector('summary').focus();
+  }
 }));
+// Escape or a click elsewhere closes the language list, as with any menu.
+document.addEventListener('keydown', event => {
+  const picker = event.key === 'Escape' && document.querySelector('[data-languages][open]');
+  if (picker) {
+    picker.open = false;
+    picker.querySelector('summary').focus();
+  }
+});
+document.addEventListener('click', event => {
+  document.querySelectorAll('[data-languages][open]').forEach(picker => {
+    if (!picker.contains(event.target)) picker.open = false;
+  });
+});
 const requestedLanguage = new URLSearchParams(location.search).get('lang');
 const initialLanguage = Object.hasOwn(copy, requestedLanguage) ? requestedLanguage : 'ko';
 const updateVideoLanguages = setupVideos(initialLanguage);

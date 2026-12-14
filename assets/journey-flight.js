@@ -385,6 +385,20 @@
       vertexColors: true, map: crowns, bumpMap: crowns, bumpScale: 1.1, roughness: .97,
     }));
     terrain.receiveShadow = true;
+    // Blender canopy tile (mixed pine and oak crowns seen from ~300 m) replaces the stamped crowns once loaded.
+    const canopyLoader = new T.TextureLoader();
+    canopyLoader.load(new URL('models/canopy.webp', scriptUrl).href, canopy => {
+      canopy.colorSpace = T.SRGBColorSpace;
+      canopyLoader.load(new URL('models/canopy-height.webp', scriptUrl).href, relief => {
+        terrain.material.map = tiled(canopy, 1, 1);
+        terrain.material.bumpMap = tiled(relief, 1, 1);
+        // The tile is pale on purpose (it multiplies vertex colour); this brings slopes back to forest depth.
+        terrain.material.color.set('#a3a3a3');
+        terrain.material.bumpScale = 1.6;
+        terrain.material.needsUpdate = true;
+        requestDraw();
+      });
+    });
     const hillside = mesh(world, new T.ShapeGeometry(landShape), material('#ffffff', { map: farmland, roughness: .95 }), 0, -.58, 0);
     hillside.rotation.x = -Math.PI / 2;
 

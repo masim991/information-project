@@ -24,7 +24,7 @@
       <a href="#prepare" data-journey-link data-step="prepare" data-t="prepareStep">출국 준비</a>
       <a href="#explore" data-journey-link data-step="explore" data-t="libraryStop">도서관</a>
     </nav>
-    <div class="languages" role="group" aria-label="언어 선택" data-aria="language"><button type="button" lang="ko" data-lang="ko" aria-pressed="true">한국어</button><button type="button" lang="ja" data-lang="ja" aria-pressed="false">日本語</button><button type="button" lang="en" data-lang="en" aria-pressed="false">English</button></div>
+    <details class="languages" data-languages><summary><span class="lang-icon" aria-hidden="true">A文</span><span class="lang-current">한국어</span></summary><ul class="lang-menu" role="list" aria-label="언어 선택" data-aria="language"><li><button type="button" lang="ko" data-lang="ko" aria-pressed="true">한국어</button></li><li><button type="button" lang="ja" data-lang="ja" aria-pressed="false">日本語</button></li><li><button type="button" lang="en" data-lang="en" aria-pressed="false">English</button></li></ul></details>
   </div></header>
   <div class="terminal-doors" id="terminal-doors" aria-hidden="true" hidden>
     <div class="terminal-hall"></div>
@@ -90,7 +90,7 @@
           <span class="book-cover"><strong data-t="bookSupport">유학생 지원</strong><span data-t="bookSupportNote">장학금 · 학교 지원</span></span>
         </button>
         <button class="guide-book book-life" type="button" data-journey-book="life" aria-pressed="false" aria-controls="book-reader">
-          <span class="book-cover"><strong data-t="lifeTitle">부산 생활</strong><span data-t="lifeTopics">먹거리 · 나들이 · 아르바이트</span></span>
+          <span class="book-cover"><strong data-t="lifeTitle">부산 생활</strong><span data-t="lifeTopics">맛집 · 나들이 · 축제 · 알바</span></span>
         </button>
         <button class="guide-book book-videos" type="button" data-journey-book="videos" aria-pressed="false" aria-controls="book-reader">
           <span class="book-cover"><strong data-t="videosTitle">캠퍼스 영상</strong><span data-t="videosTopics">항공 영상 · 버스 안내</span></span>

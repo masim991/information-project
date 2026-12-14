@@ -141,9 +141,10 @@
       scene.add(model);
       const binding = material(ink[index]);
       box(model, bookWidth, bookHeight, .055, binding, 0, 0, -bookDepth / 2);
+      // Pages are drawn at twice the cover resolution so the contents stay legible once the book is open.
       const page = document.createElement('canvas');
-      page.width = 512;
-      page.height = 700;
+      page.width = 1024;
+      page.height = 1400;
       const pageTexture = new THREE.CanvasTexture(page);
       pageTexture.colorSpace = THREE.SRGBColorSpace;
       const pageInk = new THREE.MeshStandardMaterial({ map: pageTexture, roughness: .93 });
@@ -170,8 +171,15 @@
       const board = box(hinge, bookWidth - .036, bookHeight, .065,
         [binding, binding, binding, binding, cover, linen], (bookWidth - .036) / 2, 0, 0);
       const endpaper = new THREE.PlaneGeometry(bookWidth - .22, bookHeight - .21);
-      const inner = new THREE.Mesh(endpaper, new THREE.MeshStandardMaterial({ color: '#eee0c2', roughness: .94, side: THREE.DoubleSide }));
+      const leaf = document.createElement('canvas');
+      leaf.width = 1024;
+      leaf.height = 1400;
+      const leafTexture = new THREE.CanvasTexture(leaf);
+      leafTexture.colorSpace = THREE.SRGBColorSpace;
+      const inner = new THREE.Mesh(endpaper, new THREE.MeshStandardMaterial({ map: leafTexture, roughness: .94, side: THREE.DoubleSide }));
       inner.position.set((bookWidth - .036) / 2, 0, -.034);
+      // Face the endpaper into the book so its contents page reads the right way round when the cover opens.
+      inner.rotation.y = Math.PI;
       inner.receiveShadow = true;
       hinge.add(inner);
       for (const surface of [board, block, spineMesh, inner]) {
@@ -183,14 +191,14 @@
       target.userData.bookIndex = index;
       scene.add(target);
       touchTargets.push(target);
-      return { button, model, hinge, art, texture, page, pageTexture, spineArt, spineTexture, x, angle, progress: 0 };
+      return { button, model, hinge, art, texture, page, pageTexture, leaf, leafTexture, inner, x, angle, progress: 0, spineArt, spineTexture };
     });
 
     function drawCovers() {
       if (!enabled) return;
       const lang = document.documentElement.lang;
       const font = { ko: 'Gowun Dodum', ja: 'M PLUS Rounded 1c', en: 'Nunito' }[lang] || 'sans-serif';
-      books.forEach(({ button, art, texture, page, pageTexture, spineArt, spineTexture }, index) => {
+      books.forEach(({ button, art, texture, spineArt, spineTexture }, index) => {
         const draw = art.getContext('2d');
         const title = button.querySelector('strong').textContent;
         const subtitle = button.querySelector('.book-cover > span').textContent;
@@ -212,24 +220,6 @@
         draw.font = `700 31px "${font}", sans-serif`;
         draw.fillText(subtitle, 256, 421, 334);
         texture.needsUpdate = true;
-        const inside = page.getContext('2d');
-        const paperEdge = inside.createLinearGradient(0, 0, 512, 0);
-        paperEdge.addColorStop(0, '#d8c49e');
-        paperEdge.addColorStop(.1, '#f4e8cf');
-        paperEdge.addColorStop(.86, '#f7edda');
-        paperEdge.addColorStop(1, '#e6d5b8');
-        inside.fillStyle = paperEdge;
-        inside.fillRect(0, 0, 512, 700);
-        addPaperGrain(inside, 512, 700);
-        inside.fillStyle = ink[index];
-        inside.textAlign = 'left';
-        inside.font = `700 57px "${font}", sans-serif`;
-        inside.fillText(title, 62, 170, 388);
-        inside.font = `700 27px "${font}", sans-serif`;
-        inside.fillText(subtitle, 62, 231, 388);
-        inside.fillStyle = '#b69d68';
-        inside.fillRect(62, 264, 382, 2);
-        pageTexture.needsUpdate = true;
         const spine = spineArt.getContext('2d');
         spine.fillStyle = ink[index];
         spine.fillRect(0, 0, 144, 720);
@@ -248,7 +238,136 @@
         spine.restore();
         spineTexture.needsUpdate = true;
       });
+      drawPages();
+    }
+
+    const pageWords = {
+      ko: { contents: '목차', more: '이어지는 내용은 아래 페이지에서 읽을 수 있어요 ↓' },
+      ja: { contents: '目次', more: '続きは下のページで読めます ↓' },
+      en: { contents: 'Contents', more: 'Continue reading on the page below ↓' },
+    };
+    let tocRows = [];
+    function paperSheet(draw) {
+      draw.setTransform(2, 0, 0, 2, 0, 0);
+      const edge = draw.createLinearGradient(0, 0, 512, 0);
+      edge.addColorStop(0, '#d8c49e');
+      edge.addColorStop(.1, '#f4e8cf');
+      edge.addColorStop(.86, '#f7edda');
+      edge.addColorStop(1, '#e6d5b8');
+      draw.fillStyle = edge;
+      draw.fillRect(0, 0, 512, 700);
+      addPaperGrain(draw, 512, 700);
+      draw.textAlign = 'left';
+      draw.textBaseline = 'alphabetic';
+    }
+    // Korean and English break at spaces; Japanese may break between any two characters.
+    function wrap(draw, text, width, lang) {
+      const parts = lang === 'ja' ? [...text] : text.split(/(\s+)/);
+      const lines = [];
+      let line = '';
+      for (const part of parts) {
+        if (line && draw.measureText(line + part).width > width) {
+          lines.push(line.trimEnd());
+          line = part.trimStart();
+        } else {
+          line += part;
+        }
+      }
+      if (line.trim()) lines.push(line.trimEnd());
+      return lines;
+    }
+    // The open book shows the reader's own table of contents (left) and the start of the current entry (right).
+    function drawPages() {
+      if (!enabled) return;
+      const lang = document.documentElement.lang;
+      const words = pageWords[lang] || pageWords.en;
+      const font = { ko: 'Gowun Dodum', ja: 'M PLUS Rounded 1c', en: 'Nunito' }[lang] || 'sans-serif';
+      const reader = document.querySelector('#book-reader');
+      const links = reader && !reader.hidden ? [...reader.querySelectorAll('#book-contents a')] : [];
+      const entry = document.querySelector('#book-entry');
+      tocRows = [];
+      books.forEach(({ button, page, pageTexture, leaf, leafTexture }, index) => {
+        const title = button.querySelector('strong').textContent;
+        const subtitle = button.querySelector('.book-cover > span').textContent;
+        const open = button.getAttribute('aria-pressed') === 'true' && links.length > 0;
+        const left = leaf.getContext('2d');
+        const right = page.getContext('2d');
+        paperSheet(left);
+        paperSheet(right);
+        if (!open) {
+          right.fillStyle = ink[index];
+          right.font = `700 57px "${font}", sans-serif`;
+          right.fillText(title, 62, 170, 388);
+          right.font = `700 27px "${font}", sans-serif`;
+          right.fillText(subtitle, 62, 231, 388);
+          right.fillStyle = '#b69d68';
+          right.fillRect(62, 264, 382, 2);
+        } else {
+          left.fillStyle = ink[index];
+          left.font = `700 40px "${font}", sans-serif`;
+          left.fillText(words.contents, 58, 108, 396);
+          left.fillStyle = '#b69d68';
+          left.fillRect(58, 130, 396, 2);
+          const row = Math.min(64, 520 / links.length);
+          links.forEach((link, item) => {
+            const top = 150 + item * row;
+            const current = link.getAttribute('aria-current') === 'page';
+            if (current) {
+              left.fillStyle = ink[index] + '22';
+              left.fillRect(48, top + 4, 416, row - 8);
+            }
+            left.fillStyle = current ? ink[index] : '#3c3a33';
+            left.font = `${current ? 800 : 600} ${Math.min(29, row * .45)}px "${font}", sans-serif`;
+            left.fillText(link.textContent.trim(), 62, top + row / 2 + 8, 388);
+            tocRows.push({ book: index, top, bottom: top + row, link });
+          });
+          let y = 92;
+          right.fillStyle = '#8a7650';
+          right.font = `700 19px "${font}", sans-serif`;
+          right.fillText(title, 58, y, 396);
+          y += 46;
+          for (const block of entry.querySelectorAll('h2, h3, h4, p, dt, dd, li')) {
+            if (block.closest('.page-sources, .book-source-links, .document-masthead') || !block.textContent.trim()) continue;
+            const tag = block.tagName;
+            const heading = /H[234]/.test(tag);
+            const size = tag === 'H3' || tag === 'H2' ? 40 : heading || tag === 'DT' ? 26 : 23;
+            const lead = block.classList.contains('page-lead');
+            right.font = `${heading || tag === 'DT' || lead ? 700 : 500} ${size}px "${font}", sans-serif`;
+            right.fillStyle = heading ? ink[index] : lead ? '#6d5a35' : '#2f2d28';
+            const lines = wrap(right, block.textContent.trim(), 396, lang);
+            const step = size * 1.45;
+            if (y + step > 610) break;
+            for (const text of lines) {
+              if (y + step > 610) {
+                right.fillText('…', 58, y);
+                y = 700;
+                break;
+              }
+              right.fillText(text, 58, y);
+              y += step;
+            }
+            y += heading ? 10 : 14;
+          }
+          right.fillStyle = '#b69d68';
+          right.fillRect(58, 626, 396, 1.5);
+          right.fillStyle = '#6d5a35';
+          right.font = `700 17px "${font}", sans-serif`;
+          right.fillText(words.more, 58, 656, 396);
+        }
+        pageTexture.needsUpdate = true;
+        leafTexture.needsUpdate = true;
+      });
       requestDraw();
+    }
+    let pagesQueued = 0;
+    const queuePages = () => { if (!pagesQueued) pagesQueued = requestAnimationFrame(() => { pagesQueued = 0; drawPages(); }); };
+    // The table-of-contents rows on the open book's left page work like the HTML contents links.
+    function contentsLink() {
+      const open = books.find(book => book.button.getAttribute('aria-pressed') === 'true' && book.progress === 1);
+      const uv = open && ray.intersectObject(open.inner, false)[0]?.uv;
+      if (!uv) return null;
+      const y = (1 - uv.y) * 700;
+      return tocRows.find(row => row.book === books.indexOf(open) && y >= row.top && y < row.bottom)?.link || null;
     }
 
     function resize() {
@@ -294,11 +413,12 @@
         const open = THREE.MathUtils.smoothstep(book.progress, .64, 1);
         const { position, rotation } = book.model;
         const peek = hovered === index || focused === index ? .14 : 0;
-        const depth = .83 * pull + .19 * turn + peek * (1 - pull);
+        // Once open the book comes further forward so its contents page is large enough to read.
+        const depth = .83 * pull + .19 * turn + 1.7 * open + peek * (1 - pull);
         const amount = reduced.matches ? 1 : 1 - Math.exp(-elapsed * 16);
         position.x = THREE.MathUtils.lerp(book.x, .31, turn);
         position.z = THREE.MathUtils.lerp(position.z, depth, amount);
-        position.y = bookHeight / 2 + .17 + .24 * turn;
+        position.y = bookHeight / 2 + .17 + .24 * turn + .42 * open;
         rotation.y = THREE.MathUtils.lerp(book.angle, .03, turn);
         book.hinge.rotation.y = -2.8 * open;
         moving ||= book.progress !== target || Math.abs(position.z - depth) > .002;
@@ -322,15 +442,17 @@
     });
     canvas.addEventListener('pointermove', event => {
       const book = hit(event);
+      canvas.style.cursor = contentsLink() || book >= 0 ? 'pointer' : '';
       if (book === hovered) return;
       hovered = book;
-      canvas.style.cursor = book >= 0 ? 'pointer' : '';
       requestDraw();
     });
     canvas.addEventListener('pointerleave', () => { hovered = -1; requestDraw(); });
     canvas.addEventListener('click', event => {
       const index = hit(event);
-      if (index >= 0) buttons[index].click();
+      const link = contentsLink();
+      if (link) link.click();
+      else if (index >= 0) buttons[index].click();
     });
     shelf.addEventListener('focusin', event => {
       focused = buttons.indexOf(event.target);
@@ -353,6 +475,11 @@
     reduced.addEventListener('change', requestDraw);
     stateWatcher.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     buttons.forEach(button => stateWatcher.observe(button, { attributes: true, attributeFilter: ['aria-pressed'] }));
+    const pageWatcher = new MutationObserver(queuePages);
+    for (const id of ['#book-entry', '#book-contents']) {
+      const node = document.querySelector(id);
+      if (node) pageWatcher.observe(node, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-current'] });
+    }
     // Blender bookshelf (assets/models/bookshelf.glb) replaces the coded board and filler books once loaded.
     // The five guide books stay coded: their covers are drawn per language and they carry the pull-and-open motion.
     window.loadJourneyModel(THREE, shelfModel).then(({ scene: model }) => {
