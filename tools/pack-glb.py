@@ -8,7 +8,10 @@ import cv2
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MODELS = {'aircraft': 1024, 'documents': 1024, 'bookshelf': 1024}
+MODELS = {name: f'{name}/{name}.glb' for name in ('aircraft', 'documents', 'bookshelf')}
+MODELS.update({name: f'env/{name}.glb' for name in ('desk', 'hangar', 'tower')})
+# Background textures from blender/env: source, target, longest side.
+TEXTURES = [('env/trees.png', 'trees.webp', 1024), ('env/terrazzo_color.jpg', 'terrazzo.webp', 1024)]
 
 
 def read_glb(path):
@@ -24,8 +27,8 @@ def pad(chunk, fill):
     return chunk + fill * (-len(chunk) % 4)
 
 
-def pack(name, max_size):
-    doc, blob = read_glb(ROOT / 'blender' / name / f'{name}.glb')
+def pack(name, source, max_size=1024):
+    doc, blob = read_glb(ROOT / 'blender' / source)
     images = {i: img for i, img in enumerate(doc.get('images', []))}
     encoded = {}
     for i, img in images.items():
@@ -33,7 +36,9 @@ def pack(name, max_size):
         raw = np.frombuffer(blob, np.uint8, view['byteLength'], view.get('byteOffset', 0))
         pixels = cv2.imdecode(raw, cv2.IMREAD_UNCHANGED)
         height, width = pixels.shape[:2]
-        scale = min(1, max_size / max(width, height))
+        detail = any(key in img.get('name', '') for key in ('nrm', 'normal', '_mr', 'orm'))
+        # Normal and metal/roughness detail reads fine at half size and halves GPU upload time.
+        scale = min(1, (max_size // 2 if detail else max_size) / max(width, height))
         if scale < 1:
             pixels = cv2.resize(pixels, (round(width * scale), round(height * scale)), interpolation=cv2.INTER_AREA)
         normal = 'nrm' in img.get('name', '') or 'normal' in img.get('name', '')
@@ -68,5 +73,13 @@ def pack(name, max_size):
     print(f'{name}: {len(glb) // 1024} KB')
 
 
-for model, size in MODELS.items():
-    pack(model, size)
+for model, source in MODELS.items():
+    pack(model, source)
+for source, target, size in TEXTURES:
+    pixels = cv2.imdecode(np.fromfile(ROOT / 'blender' / source, np.uint8), cv2.IMREAD_UNCHANGED)
+    scale = size / max(pixels.shape[:2])
+    pixels = cv2.resize(pixels, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+    ok, webp = cv2.imencode('.webp', pixels, [cv2.IMWRITE_WEBP_QUALITY, 82])
+    assert ok, source
+    (ROOT / 'assets' / 'models' / target).write_bytes(webp.tobytes())
+    print(f'{target}: {pixels.shape[1]}x{pixels.shape[0]}, {len(webp) // 1024} KB')

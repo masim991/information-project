@@ -43,7 +43,8 @@
     const gl = renderer.getContext();
     const adapter = gl.getExtension('WEBGL_debug_renderer_info');
     const adapterName = adapter ? gl.getParameter(adapter.UNMASKED_RENDERER_WEBGL) : '';
-    const pixelBudget = /software|swiftshader|llvmpipe|basic render/i.test(adapterName) ? 250000 : 1250000;
+    // Phones get fewer pixels: their high-DPI screens would otherwise shade 2-3x the desktop load.
+    const pixelBudget = /software|swiftshader|llvmpipe|basic render/i.test(adapterName) ? 250000 : matchMedia('(pointer: coarse)').matches ? 800000 : 1250000;
     const camera = new T.PerspectiveCamera(58, 1, .027, 2600);
     const point = (x, y, z) => new T.Vector3(x, y, z);
     const clamp = (value, start, end) => T.MathUtils.clamp((value - start) / (end - start), 0, 1);
@@ -450,9 +451,40 @@
       placed += 1;
     }
     const canopy = new T.IcosahedronGeometry(1, 1);
-    canopyGroups.forEach((trees, index) => {
+    const roundCrowns = canopyGroups.map((trees, index) => {
       const crown = instances(world, material(['#466340', '#54704a', '#78744d'][index], { roughness: .98, flatShading: true }), trees, canopy);
       crown.castShadow = true;
+      return crown;
+    });
+    // Blender-rendered trees (red pine, red pine, black pine, oak) as crossed cards replace the crowns once the atlas loads.
+    new T.TextureLoader().load(new URL('models/trees.webp', scriptUrl).href, atlas => {
+      atlas.colorSpace = T.SRGBColorSpace;
+      const card = cell => {
+        const shape = new T.BufferGeometry();
+        const [u0, u1] = [cell / 4, (cell + 1) / 4];
+        shape.setAttribute('position', new T.Float32BufferAttribute([-.5,0,0, .5,0,0, .5,1,0, -.5,1,0, 0,0,-.5, 0,0,.5, 0,1,.5, 0,1,-.5], 3));
+        shape.setAttribute('uv', new T.Float32BufferAttribute([u0,0, u1,0, u1,1, u0,1, u0,0, u1,0, u1,1, u0,1], 2));
+        // Upward normals light both cards alike; the atlas already carries the crown's own shading.
+        shape.setAttribute('normal', new T.Float32BufferAttribute(Array.from({ length: 8 }, () => [0, 1, 0]).flat(), 3));
+        shape.setIndex([0,1,2, 0,2,3, 4,5,6, 4,6,7]);
+        return shape;
+      };
+      const foliage = new T.MeshStandardMaterial({ map: atlas, color: '#aab5a2', alphaTest: .5, side: T.DoubleSide, roughness: .95 });
+      const outline = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: atlas, alphaTest: .5 });
+      const cells = [[], [], [], []];
+      canopyGroups.forEach((trees, kind) => trees.forEach(([x, top, z, width], i) => {
+        const tree = width / .62;
+        const height = tree * (kind === 2 ? 2.3 : 2.6);
+        const cell = kind === 2 ? 3 : i % 3 ? kind : 2;
+        cells[cell].push([x, top - tree * .55, z, height * .5 * (i % 2 ? 1 : -1), height, height * .5]);
+      }));
+      cells.forEach((trees, cell) => {
+        const forest = instances(world, foliage, trees, card(cell));
+        forest.castShadow = true;
+        forest.customDepthMaterial = outline;
+      });
+      roundCrowns.forEach(crown => crown.removeFromParent());
+      requestDraw();
     });
     const city = [];
     const windows = [];
@@ -808,12 +840,14 @@
     mesh(tower, new T.CylinderGeometry(4.9, 4.9, .6, 8), roofMetal, 0, 34.7, 0);
     box(tower, [.25, 4, .25], aluminum, [0, 37, 0]);
     const hangarSkin = material('#b9bdb6', { roughness: .62, metalness: .3, map: grainTexture([160,164,158], 10) });
+    const hangarParts = [];
     for (const z of [-560, -626]) {
       const roof = mesh(world, new T.CylinderGeometry(15, 15, 46, 28, 1, true, 0, Math.PI), hangarSkin, -70, -.4, z);
       roof.rotation.set(0, 0, Math.PI / 2);
       roof.scale.set(.7, 1, 1);
-      box(world, [.5, 8.6, 29], material('#7d8c90', { roughness: .5, metalness: .4 }), [-47.2, 4, z]);
-      box(world, [24, 1, 30], concrete, [-35, -.53, z]).receiveShadow = true;
+      const apron = box(world, [24, 1, 30], concrete, [-35, -.53, z]);
+      apron.receiveShadow = true;
+      hangarParts.push(roof, box(world, [.5, 8.6, 29], material('#7d8c90', { roughness: .5, metalness: .4 }), [-47.2, 4, z]), apron);
     }
     const sock = mesh(world, new T.ConeGeometry(.55, 3.6, 16, 1, true), new T.MeshStandardMaterial({
       map: labelTexture(64, 128, ink => { for (let i = 0; i < 5; i += 1) { ink.fillStyle = i % 2 ? '#f4f1e6' : '#ef6a2b'; ink.fillRect(0, i * 25.6, 64, 25.6); } }),
@@ -1020,9 +1054,9 @@
     const oakGrain = grainTexture([158,122,89],13,'wood');
     oakGrain.repeat.set(.9,2.18);
     const oak = material('#96704f',{map:oakGrain,roughness:.49});
-    box(desk,[4.1,.15,2.13],oak,[0,1.2,0]);
+    const deskFrame = [box(desk,[4.1,.15,2.13],oak,[0,1.2,0])];
     softContact(desk,4.8,2.62,[0,.024,.08],.58);
-    for (const x of [-1.65,1.65]) box(desk,[.14,1.15,1.65],rail,[x,.57,0]);
+    for (const x of [-1.65,1.65]) deskFrame.push(box(desk,[.14,1.15,1.65],rail,[x,.57,0]));
     const cloth = material('#94a69a',{map:grainTexture([83,107,85],22,'fabric'),roughness:.96});
     const paper = material('#fff4d6');
     const folder = group(desk);
@@ -1373,8 +1407,45 @@
         object.material.envMap = reflections?.texture || null;
       });
       requestDraw();
-    }).catch(() => {});
-    model('documents').then(({ scene, node, animations }) => {
+    }).catch(() => {}).finally(() => window.requestIdleCallback ? requestIdleCallback(loadScenery, { timeout: 2000 }) : setTimeout(loadScenery, 1000));
+    // Airport buildings, hall desk, floor and folder wait until the airliner is in and the page is idle.
+    const loadScenery = () => {
+      // Hangars and tower are modelled in metres (one unit here is about 1.3 m), hangar doors facing the runway.
+      model('hangar').then(({ scene }) => {
+        shade(scene);
+        for (const z of [-560, -626]) {
+          const hangar = scene.clone();
+          hangar.scale.setScalar(1 / 1.3);
+          hangar.position.set(-70, -.45, z);
+          world.add(hangar);
+        }
+        hangarParts.forEach(part => part.removeFromParent());
+        requestDraw();
+      }).catch(() => {});
+      model('tower').then(({ scene }) => {
+        shade(scene);
+        scene.scale.setScalar(1 / 1.3);
+        tower.clear();
+        tower.add(scene);
+        requestDraw();
+      }).catch(() => {});
+      model('desk').then(({ scene }) => {
+        shade(scene);
+        deskFrame.forEach(part => part.removeFromParent());
+        desk.add(scene);
+        terminalPrepared = false;
+      }).catch(() => {});
+      // Blender terrazzo tile is 1 m; a hall unit is about 0.6 m.
+      new T.TextureLoader().load(new URL('models/terrazzo.webp', scriptUrl).href, terrazzo => {
+        terrazzo.colorSpace = T.SRGBColorSpace;
+        tiled(terrazzo, 18, 38);
+        tile.map = terrazzo;
+        tile.color.set('#ffffff');
+        tile.needsUpdate = true;
+      });
+      loadFolder();
+    };
+    const loadFolder = () => model('documents').then(({ scene, node, animations }) => {
       node('desk').visible = false;
       // A 22 x 31 cm folder at six times scale, spine on the desk centre so it opens symmetrically.
       scene.scale.setScalar(6);
