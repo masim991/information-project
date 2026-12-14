@@ -401,6 +401,8 @@
       const elapsed = Math.min((time - previousTime) / 1000, .042);
       previousTime = time;
       let moving = false;
+      // Narrow views have less headroom, so the open book comes forward less and is not cut off at the top.
+      const reach = THREE.MathUtils.clamp((camera.aspect - 1.2) / 1.6, 0, 1);
       const selectedIndex = books.findIndex(book => book.button.getAttribute('aria-pressed') === 'true');
       const returning = !reduced.matches && books.some((book, index) => index !== selectedIndex && book.progress > .27);
       books.forEach((book, index) => {
@@ -414,11 +416,11 @@
         const { position, rotation } = book.model;
         const peek = hovered === index || focused === index ? .14 : 0;
         // Once open the book comes further forward so its contents page is large enough to read.
-        const depth = .83 * pull + .19 * turn + 1.7 * open + peek * (1 - pull);
+        const depth = .83 * pull + .19 * turn + 1.7 * open * reach + peek * (1 - pull);
         const amount = reduced.matches ? 1 : 1 - Math.exp(-elapsed * 16);
         position.x = THREE.MathUtils.lerp(book.x, .31, turn);
         position.z = THREE.MathUtils.lerp(position.z, depth, amount);
-        position.y = bookHeight / 2 + .17 + .24 * turn + .42 * open;
+        position.y = bookHeight / 2 + .17 + .24 * turn + .3 * open * reach;
         rotation.y = THREE.MathUtils.lerp(book.angle, .03, turn);
         book.hinge.rotation.y = -2.8 * open;
         moving ||= book.progress !== target || Math.abs(position.z - depth) > .002;

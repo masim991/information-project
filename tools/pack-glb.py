@@ -76,6 +76,11 @@ def pack(name, source, max_size=1024):
 
 for model, source in MODELS.items():
     pack(model, source)
+# Surveyed ground: Uint16 heights then Uint8 forest mask on the same 226 x 289 grid (see blender/terrain/SOURCES.md).
+heights = (ROOT / 'blender' / 'terrain' / 'heights.bin').read_bytes()
+forest = cv2.imdecode(np.fromfile(ROOT / 'blender' / 'terrain' / 'forest.png', np.uint8), cv2.IMREAD_GRAYSCALE)
+assert len(heights) == 226 * 289 * 2 and forest.shape == (289, 226)
+(ROOT / 'assets' / 'models' / 'terrain.bin').write_bytes(heights + forest.tobytes())
 for source, target, size in TEXTURES:
     pixels = cv2.imdecode(np.fromfile(ROOT / 'blender' / source, np.uint8), cv2.IMREAD_UNCHANGED)
     scale = size / max(pixels.shape[:2])
@@ -84,3 +89,43 @@ for source, target, size in TEXTURES:
     assert ok, source
     (ROOT / 'assets' / 'models' / target).write_bytes(webp.tobytes())
     print(f'{target}: {pixels.shape[1]}x{pixels.shape[0]}, {len(webp) // 1024} KB')
+
+
+def ground_photo():
+    """Sentinel-2 cloudless 2021 ground photo: clouds painted out, the real airport replaced by plain airfield grass
+    (the scene draws its own runway), then levels and a little saturation so it reads in the scene light."""
+    image = cv2.imdecode(np.fromfile(ROOT / 'blender' / 'terrain' / 'color.jpg', np.uint8), cv2.IMREAD_COLOR)
+    height, width = image.shape[:2]
+    hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+    # Cloud is bright, grey and smooth; towns are bright and grey too but full of edges, so they are kept.
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    texture = np.sqrt(np.maximum(cv2.blur(gray * gray, (9, 9)) - cv2.blur(gray, (9, 9)) ** 2, 0))
+    cloud = ((hsv[..., 2] > 135) & (hsv[..., 1] < 50) & (texture < 9)).astype(np.uint8) * 255
+    cloud = cv2.dilate(cv2.morphologyEx(cloud, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)), np.ones((15, 15), np.uint8))
+    small = cv2.inpaint(cv2.resize(image, (width // 4, height // 4)), cv2.resize(cloud, (width // 4, height // 4)), 9, cv2.INPAINT_TELEA)
+    image = np.where(cloud[..., None] > 0, cv2.resize(small, (width, height), interpolation=cv2.INTER_CUBIC), image)
+    pixel = lambda x, z: ((x + 900) / 1800 * width, (z + 2000) / 2300 * height)
+    (x0, y0), (x1, y1) = pixel(-160, -1150), pixel(160, -150)
+    feather = 70 / 1800 * width
+    xs, ys = np.meshgrid(np.arange(width), np.arange(height))
+    gap = np.hypot(np.maximum(np.maximum(x0 - xs, xs - x1), 0), np.maximum(np.maximum(y0 - ys, ys - y1), 0))
+    weight = np.clip(1 - gap / feather, 0, 1)[..., None]
+    rng = np.random.default_rng(7)
+    mottling = cv2.GaussianBlur(rng.normal(0, 1, (height, width)).astype(np.float32), (0, 0), 9)
+    mottling = mottling / mottling.std() * .06
+    ring = (gap > feather) & (gap < 3 * feather) & (cloud == 0)
+    # Half the surrounding fields' colour, half airfield grass (BGR), so the strip sits in the season of the photo.
+    grass = (np.median(image[ring], axis=0) * .5 + np.array([72, 112, 104]) * .5).astype(np.float32)[None, None] * (1 + mottling[..., None])
+    image = image.astype(np.float32) * (1 - weight) + grass * weight
+    low, high = np.percentile(image, 1), np.percentile(image, 99.5)
+    image = np.clip((image - low) / (high - low) * 235 + 8, 0, 255).astype(np.uint8)
+    hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV).astype(np.float32)
+    hsv[..., 1] = np.clip(hsv[..., 1] * 1.15, 0, 255)
+    image = cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2BGR)
+    ok, webp = cv2.imencode('.webp', image, [cv2.IMWRITE_WEBP_QUALITY, 80])
+    assert ok and image.shape[:2] == (2617, 2048)
+    (ROOT / 'assets' / 'models' / 'terrain.webp').write_bytes(webp.tobytes())
+    print(f'terrain.webp: {width}x{height}, {len(webp) // 1024} KB, clouds {round((cloud > 0).mean() * 100, 1)}%')
+
+
+ground_photo()

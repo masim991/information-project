@@ -28,14 +28,16 @@
   const visibility = new IntersectionObserver(entries => {
     if (!entries.some(entry => entry.isIntersecting) || reduced.matches) return;
     visibility.disconnect();
-    window.loadJourneyThree().then(setup).catch(() => journey.removeAttribute('data-camera-loading'));
+    // Surveyed ground (real elevation and forest mask, see tools/pack-glb.py); without it the coded hills are used.
+    const survey = fetch(new URL('models/terrain.bin', scriptUrl)).then(reply => reply.ok ? reply.arrayBuffer() : null).catch(() => null);
+    Promise.all([window.loadJourneyThree(), survey]).then(([T, data]) => setup(T, data)).catch(() => journey.removeAttribute('data-camera-loading'));
   });
   visibility.observe(journey);
   reduced.addEventListener('change', () => {
     if (!reduced.matches && !journey.flightRenderer) visibility.observe(journey);
   });
 
-  function setup(T) {
+  function setup(T, survey) {
     const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' });
     renderer.outputColorSpace = T.SRGBColorSpace;
     renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -318,12 +320,36 @@
     }
     const columns = 226;
     const rows = 289;
+    // Survey grid: 226 x 289 samples over x -900..900, z -2000..300 (north row first), 1 unit = 8 m.
+    const surveyed = survey?.byteLength === columns * rows * 3
+      ? { height: new Uint16Array(survey, 0, columns * rows), forest: new Uint8Array(survey, columns * rows * 2) } : null;
+    function sample(grid, x, z) {
+      const u = T.MathUtils.clamp((x + 900) / 1800 * (columns - 1), 0, columns - 1.001);
+      const v = T.MathUtils.clamp((z + 2000) / 2300 * (rows - 1), 0, rows - 1.001);
+      const c = Math.floor(u);
+      const r = Math.floor(v);
+      const fu = u - c;
+      const fv = v - r;
+      const at = (dc, dr) => grid[(r + dr) * columns + c + dc];
+      return (at(0, 0) * (1 - fu) + at(1, 0) * fu) * (1 - fv) + (at(0, 1) * (1 - fu) + at(1, 1) * fu) * fv;
+    }
+    const reliefScale = 2;
+    // The airfield, apron and hangars sit on flattened ground just under their slabs.
+    const groundHeight = surveyed ? (x, z) => {
+      // Real relief, stretched upward so ridges 5-10 km off read at the size the eye remembers from the window.
+      let height = (sample(surveyed.height, x, z) / 100 - 10) * reliefScale;
+      for (const [x0, x1, z0, z1] of flatSites) {
+        const gap = Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1));
+        height = Math.min(height, -.62 + gap * .3);
+      }
+      return height;
+    } : terrainHeight;
     const terrainGeometry = new T.PlaneGeometry(1800, 2300, columns - 1, rows - 1).rotateX(-Math.PI / 2).translate(0, 0, -850);
     const ground = terrainGeometry.attributes.position;
     const heights = new Float32Array(ground.count);
     const surfaceUv = new Float32Array(ground.count * 2);
     for (let i = 0; i < ground.count; i += 1) {
-      heights[i] = terrainHeight(ground.getX(i), ground.getZ(i));
+      heights[i] = groundHeight(ground.getX(i), ground.getZ(i));
       ground.setY(i, heights[i]);
       surfaceUv[i * 2] = ground.getX(i) / 110;
       surfaceUv[i * 2 + 1] = ground.getZ(i) / 110;
@@ -338,6 +364,7 @@
     const oakWood = new T.Color('#8f7d55');
     const granite = new T.Color('#b4ad9c');
     const fringe = new T.Color('#86905c');
+    const relief = [];
     for (let i = 0; i < ground.count; i += 1) {
       const x = ground.getX(i);
       const z = ground.getZ(i);
@@ -353,6 +380,7 @@
       tone.lerp(fringe, 1 - smooth(y, 1, 12));
       tone.multiplyScalar(1 - T.MathUtils.clamp(cavity * .045, -.12, .28));
       forest.push(tone.r, tone.g, tone.b);
+      relief.push(1 - T.MathUtils.clamp(cavity * .045, -.12, .28));
     }
     terrainGeometry.setAttribute('color', new T.Float32BufferAttribute(forest, 3));
     // Tree crowns 4 to 7 m across, used for colour and relief, so forested slopes read as canopy under a low sun.
@@ -387,11 +415,12 @@
     terrain.receiveShadow = true;
     // Blender canopy tile (mixed pine and oak crowns seen from ~300 m) replaces the stamped crowns once loaded.
     const canopyLoader = new T.TextureLoader();
-    canopyLoader.load(new URL('models/canopy.webp', scriptUrl).href, canopy => {
+    // Surveyed ground carries its own photo, so the crown tiles are only fetched for the coded hills.
+    if (!surveyed) canopyLoader.load(new URL('models/canopy.webp', scriptUrl).href, canopy => {
       canopy.colorSpace = T.SRGBColorSpace;
-      canopyLoader.load(new URL('models/canopy-height.webp', scriptUrl).href, relief => {
+      canopyLoader.load(new URL('models/canopy-height.webp', scriptUrl).href, crownRelief => {
+        terrain.material.bumpMap = tiled(crownRelief, 1, 1);
         terrain.material.map = tiled(canopy, 1, 1);
-        terrain.material.bumpMap = tiled(relief, 1, 1);
         // The tile is pale on purpose (it multiplies vertex colour); this brings slopes back to forest depth.
         terrain.material.color.set('#a3a3a3');
         terrain.material.bumpScale = 1.6;
@@ -401,6 +430,22 @@
     });
     const hillside = mesh(world, new T.ShapeGeometry(landShape), material('#ffffff', { map: farmland, roughness: .95 }), 0, -.58, 0);
     hillside.rotation.x = -Math.PI / 2;
+    if (surveyed) {
+      // Sentinel-2 imagery over the surveyed ground: its UVs span the whole map.
+      hillside.visible = false;
+      terrain.material.bumpMap = null;
+      const spread = terrainGeometry.attributes.uv;
+      for (let i = 0; i < ground.count; i += 1) spread.setXY(i, (ground.getX(i) + 900) / 1800, 1 - (ground.getZ(i) + 2000) / 2300);
+      new T.TextureLoader().load(new URL('models/terrain.webp', scriptUrl).href, photo => {
+        photo.colorSpace = T.SRGBColorSpace;
+        photo.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        terrainGeometry.setAttribute('color', new T.Float32BufferAttribute(relief.flatMap(shade => [shade, shade, shade]), 3));
+        terrain.material.map = photo;
+        terrain.material.color.set('#ffffff');
+        terrain.material.needsUpdate = true;
+        requestDraw();
+      });
+    }
 
     const runwayGrain = tiled(asphaltTexture('#5c5f60', 900), 4, 60);
     const runway = material('#c9cccc', { map: runwayGrain, bumpMap: runwayGrain, bumpScale: .6, roughness: .9 });
@@ -457,8 +502,8 @@
     for (let placed = 0, tries = 0; placed < 2400 && tries < 40000; tries += 1) {
       const x = -520 + roll() * 1040;
       const z = 60 - roll() * 1300;
-      const y = terrainHeight(x, z);
-      if (y < 1.5 || y > 95 || Math.abs(x) < 50) continue;
+      const y = groundHeight(x, z);
+      if (y < 1.5 || y > 95 || Math.abs(x) < 50 || (surveyed && sample(surveyed.forest, x, z) < 128)) continue;
       const tree = 2.2 + roll() * 2.6;
       const kind = layered(x / 150, z / 150, 3) > .55 ? 2 : roll() < .5 ? 0 : 1;
       canopyGroups[kind].push([x, y + tree * .55, z, tree * .62, tree * (kind === 2 ? .8 : 1.05), tree * .6]);

@@ -29,7 +29,7 @@ jobs:
           mkdir -p site/assets/models
           cp index.html interviews.html app.js content.js style.css site/
           cp assets/*.woff2 assets/*.txt assets/journey-flight.js assets/journey-gltf.js assets/journey-library.js assets/journey-pen.js assets/journey-paper.css assets/three-r160.min.js site/assets/
-          cp assets/models/*.glb assets/models/*.webp site/assets/models/
+          cp assets/models/*.glb assets/models/*.webp assets/models/*.bin site/assets/models/
           cp assets/bufs-aerial-zones.mp4 assets/bufs-aerial-zones-en.mp4 assets/bufs-aerial-zones-ja.mp4 assets/bufs-bus.mp4 site/assets/
       - uses: actions/upload-pages-artifact@v3
         with:

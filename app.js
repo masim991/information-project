@@ -48,7 +48,7 @@ copy.en = {
   busGuide: 'Village bus Geumjeong-gu 3 loops from the BUFS campus to Namsan Station and back. Board at Beomeosa Station exit 3 or Namsan Station exit 3.', busTimesTitle: 'Geumjeong-gu 3 at a glance', busFirstLabel: 'First bus', busLastLabel: 'Last bus', busGapLabel: 'Every', busGapValue: 'about 10 minutes', busStopsLabel: 'Stops', busStops: 'BUFS Geonhak Hall → BUFS Main Gate → Oeseong Residence → Beomeosa Stn. exit 3 → Namsan Stn. exit 3 (turns) → Geumsan Villa → BUFS Main Gate → BUFS Geonhak Hall', busSource: 'Kakao Map (data from Busan City), checked 14 Dec 2026. Times can change; check real-time arrivals before you go.',
   mapGuide: 'The pin on the map in the upper right follows the area shown in the video.',
   zoneCredit: 'Video zones · Official BUFS campus map',
-  mapCredit: 'Video map · © OpenStreetMap contributors (ODbL)',
+  mapCredit: 'Video map · © OpenStreetMap contributors (ODbL)', terrainPhotoCredit: 'Flight scene ground photo · Sentinel-2 cloudless 2021 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2021)', terrainHeightCredit: 'Flight scene elevation · Terrain Tiles on AWS (Mapzen; SRTM, NASADEM and others)',
   campusGroup: 'Studying at BUFS',
   lifeGroup: 'Life in Geumjeong',
   videoError: 'The video could not load. You can find campus information using the link below.',
@@ -139,7 +139,7 @@ const arrivalCopy = {
     deskClasses: '수업 시작하기', deskClassesHelp: '학생포털에서 시간표를 찾고, E-Class에서 과제와 수업을 확인하세요.', deskClassesLink: '시간표·출결 안내',
     deskLife: '학교생활 정보', deskLifeHelp: '유학생이 참여할 수 있는 프로그램과 학교 공지를 확인하세요.', deskLifeLink: '유학생 공지 안내',
     deskFunding: '장학금과 지원', deskFundingHelp: '입학 장학 안내와 재학 중 지원 공지를 나눠 확인하세요.', deskFundingLink: '장학·생활 지원 안내',
-    videosTitle: '캠퍼스 영상', videosTopics: '항공 영상 · 버스 안내', storiesTopics: '세 학생의 인터뷰', returnBooks: '책장으로 돌아가기',
+    videosTitle: '캠퍼스 영상', videosTopics: '항공 영상 · 버스 안내', storiesTopics: '세 학생의 인터뷰', returnBooks: '책 덮고 책장으로',
     journeyVisualCredit: '기내·활주로·공항문은 3D로 연출했습니다. 도서관은 부산외대 중앙도서관 사진을 참고했습니다.',
   },
   ja: {
@@ -153,7 +153,7 @@ const arrivalCopy = {
     deskClasses: '授業の準備', deskClassesHelp: '学生ポータルで時間割を、E-Classで授業や課題を確認できます。', deskClassesLink: '時間割・出席案内',
     deskLife: '大学生活の情報', deskLifeHelp: '留学生が参加できるプログラムと大学のお知らせを確認しましょう。', deskLifeLink: '留学生向けのお知らせ',
     deskFunding: '奨学金と支援', deskFundingHelp: '入学時の奨学金と、入学後に利用できる支援を分けて確認できます。', deskFundingLink: '奨学金・生活支援',
-    videosTitle: 'キャンパス映像', videosTopics: '空撮・バス案内', storiesTopics: '学生3名のインタビュー', returnBooks: '本棚へ戻る',
+    videosTitle: 'キャンパス映像', videosTopics: '空撮・バス案内', storiesTopics: '学生3名のインタビュー', returnBooks: '本を閉じて本棚へ',
     journeyVisualCredit: '機内・滑走路・空港の入口は3Dで制作しました。図書館は釜山外国語大学の中央図書館の写真を参考にしています。',
   },
   en: {
@@ -167,7 +167,7 @@ const arrivalCopy = {
     deskClasses: 'Get ready for class', deskClassesHelp: 'Find your timetable in the student portal, then use E-Class for lessons and assignments.', deskClassesLink: 'Timetable and attendance',
     deskLife: 'Campus life', deskLifeHelp: 'Find announcements and programs open to international students.', deskLifeLink: 'International student notices',
     deskFunding: 'Scholarships and support', deskFundingHelp: 'Find admission scholarships and check what support is open to current students.', deskFundingLink: 'Scholarships and living support',
-    videosTitle: 'Campus videos', videosTopics: 'Aerial tour and bus guide', storiesTopics: 'Three student interviews', returnBooks: 'Back to the books',
+    videosTitle: 'Campus videos', videosTopics: 'Aerial tour and bus guide', storiesTopics: 'Three student interviews', returnBooks: 'Close the book',
     journeyVisualCredit: 'The cabin, runway, and terminal entrance are 3D scenes. The library was inspired by photographs of the BUFS Central Library.',
   },
 };
@@ -183,7 +183,7 @@ Object.assign(copy.ko, {
   busGuide: '마을버스 금정구3번은 부산외대에서 남산역까지 갔다가 돌아오는 순환 노선이에요. 범어사역 3번출구나 남산역 3번출구에서 타세요.', busTimesTitle: '금정구3번 한눈에 보기', busFirstLabel: '첫차', busLastLabel: '막차', busGapLabel: '배차간격', busGapValue: '약 10분', busStopsLabel: '정류장', busStops: '부산외대건학관 → 부산외대 정문 → 외성생활관 → 범어사역 3번출구 → 남산역 3번출구(회차) → 금산빌라 → 부산외대 정문 → 부산외대건학관', busSource: '카카오맵(부산시 제공 정보), 2026년 12월 14일 확인. 시간은 바뀔 수 있으니 타기 전에 실시간 도착 정보를 확인하세요.',
   mapGuide: '오른쪽 위 지도의 핀이 영상에 보이는 구역으로 이동합니다.',
   zoneCredit: '영상 구역 분류 · 부산외대 공식 캠퍼스 지도',
-  mapCredit: '영상 위치 지도 · © OpenStreetMap 기여자 (ODbL)',
+  mapCredit: '영상 위치 지도 · © OpenStreetMap 기여자 (ODbL)', terrainPhotoCredit: '비행 장면 지표 사진 · Sentinel-2 cloudless 2021, EOX IT Services GmbH (Copernicus Sentinel 2021 데이터 가공)', terrainHeightCredit: '비행 장면 지형 고도 · Terrain Tiles on AWS (Mapzen; SRTM·NASADEM 등)',
   campusGroup: '학교와 유학', lifeGroup: '생활과 금정구',
   videoError: '영상을 불러오지 못했습니다. 아래 안내 링크를 이용해 주세요.',
   allInterviews: '전체 인터뷰 보기',
@@ -204,7 +204,7 @@ Object.assign(copy.ja, {
   busGuide: 'マウルバス「金井区3」は釜山外大から南山駅まで行って戻る循環路線です。梵魚寺駅3番出口か南山駅3番出口から乗れます。', busTimesTitle: '金井区3番バスの概要', busFirstLabel: '始発', busLastLabel: '終発', busGapLabel: '運行間隔', busGapValue: '約10分', busStopsLabel: '停留所', busStops: '釜山外大建学館 → 釜山外大正門 → 外成生活館 → 梵魚寺駅3番出口 → 南山駅3番出口（折り返し） → 錦山ヴィラ → 釜山外大正門 → 釜山外大建学館', busSource: 'カカオマップ（釜山市提供情報）、2026年12月14日確認。時刻は変わることがあるため、乗る前にリアルタイムの到着情報を確認してください。',
   mapGuide: '右上の地図のピンが、映像に映るエリアへ移動します。',
   zoneCredit: '動画のエリア区分 · 釜山外国語大学公式キャンパスマップ',
-  mapCredit: '動画内の位置地図 · © OpenStreetMap contributors (ODbL)',
+  mapCredit: '動画内の位置地図 · © OpenStreetMap contributors (ODbL)', terrainPhotoCredit: '飛行シーンの地表写真 · Sentinel-2 cloudless 2021、EOX IT Services GmbH（Copernicus Sentinel 2021 データを加工）', terrainHeightCredit: '飛行シーンの標高 · Terrain Tiles on AWS（Mapzen、SRTM・NASADEM など）',
   campusGroup: '大学と留学', lifeGroup: '暮らしと金井区',
   videoError: '動画を読み込めませんでした。下の案内リンクをご利用ください。',
   allInterviews: 'インタビュー全文を読む',
@@ -470,6 +470,8 @@ function setupJourney() {
   const mediaCards = [...media.querySelectorAll('[data-media]')];
   const bookReader = document.querySelector('#book-reader');
   const bookHeading = document.querySelector('#book-title');
+  const libraryStack = document.querySelector('.library-stack');
+  const libraryCanvas = document.querySelector('#library-scene');
   const books = [...document.querySelectorAll('[data-journey-book]')];
   const prepIds = ['admission', 'visa', 'housing', 'rent', 'guarantor', 'packing', 'arrival-card', 'insurance'];
   const bookIds = {
@@ -761,6 +763,7 @@ function setupJourney() {
     mediaCards.forEach(card => { card.hidden = card.dataset.media !== mediaPage; });
     if (oldMedia !== (mediaPage || undefined)) document.dispatchEvent(new Event('journeyarchivechange'));
     bookReader.hidden = !state.book;
+    bookReader.dataset.book = state.book || '';
     for (const book of books) book.setAttribute('aria-pressed', String(book.dataset.journeyBook === state.book));
     if (!state.book) return;
 
@@ -800,6 +803,9 @@ function setupJourney() {
     const sceneChanged = old.scene !== state.scene;
     const pageChanged = sceneChanged || old.book !== state.book || old.item !== state.item;
     current = state;
+    // The 3D book is pulled out and opened first; its pages then become the HTML book in the same place.
+    const pulling = state.book && fromShelf && old.book !== state.book && !reduced.matches && !libraryCanvas.hidden;
+    libraryStack.toggleAttribute('data-reading', Boolean(state.book) && !pulling);
     for (const scene of scenes) scene.hidden = scene.id !== state.scene;
     for (const step of document.querySelectorAll('[data-step]')) {
       if (step.dataset.step === state.scene) step.setAttribute('aria-current', 'step');
@@ -849,6 +855,7 @@ function setupJourney() {
         finishShelfReveal = () => {
           clearTimeout(revealBook);
           finishShelfReveal = null;
+          if (current === state) libraryStack.setAttribute('data-reading', '');
           if (current === state && document.activeElement === owner) focusTarget(bookHeading, true);
         };
         revealBook = setTimeout(finishShelfReveal, 2600);
@@ -939,7 +946,9 @@ function setupJourney() {
   window.addEventListener('popstate', followHistory);
   window.addEventListener('hashchange', followHistory);
   document.querySelector('#library-scene').addEventListener('journeybookopened', event => {
-    if (event.detail === current.book) finishShelfReveal?.();
+    if (event.detail !== current.book) return;
+    libraryStack.setAttribute('data-reading', '');
+    finishShelfReveal?.();
   });
 
   search.addEventListener('submit', event => {
