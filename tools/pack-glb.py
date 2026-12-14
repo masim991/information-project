@@ -80,7 +80,24 @@ for model, source in MODELS.items():
 heights = (ROOT / 'blender' / 'terrain' / 'heights.bin').read_bytes()
 forest = cv2.imdecode(np.fromfile(ROOT / 'blender' / 'terrain' / 'forest.png', np.uint8), cv2.IMREAD_GRAYSCALE)
 assert len(heights) == 226 * 289 * 2 and forest.shape == (289, 226)
-(ROOT / 'assets' / 'models' / 'terrain.bin').write_bytes(heights + forest.tobytes())
+
+
+def built_up():
+    """Share of each survey cell covered by buildings, read off the photo: busy, bright, not green; blue roofs too."""
+    photo = cv2.imdecode(np.fromfile(ROOT / 'blender' / 'terrain' / 'color.jpg', np.uint8), cv2.IMREAD_COLOR).astype(np.float32)
+    blue, green, red = photo[..., 0], photo[..., 1], photo[..., 2]
+    gray = photo.mean(2)
+    busy = np.sqrt(np.maximum(cv2.blur(gray * gray, (7, 7)) - cv2.blur(gray, (7, 7)) ** 2, 0))
+    roofs = ((busy > 22) & (green - np.maximum(red, blue) < 2) & (gray > 85)) | ((blue > red + 12) & (blue > green) & (gray > 80))
+    # Opening drops roads and field edges (1-2 px wide); the blur keeps only places where roofs crowd together.
+    roofs = cv2.morphologyEx(roofs.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)).astype(np.float32)
+    town = (cv2.blur(roofs, (11, 11)) > .42).astype(np.float32)
+    return np.round(cv2.resize(town, (226, 289), interpolation=cv2.INTER_AREA) * 255).astype(np.uint8)
+
+
+town = built_up()
+print(f'terrain.bin: town cells {round((town > 90).mean() * 100, 1)}%')
+(ROOT / 'assets' / 'models' / 'terrain.bin').write_bytes(heights + forest.tobytes() + town.tobytes())
 for source, target, size in TEXTURES:
     pixels = cv2.imdecode(np.fromfile(ROOT / 'blender' / source, np.uint8), cv2.IMREAD_UNCHANGED)
     scale = size / max(pixels.shape[:2])

@@ -321,8 +321,12 @@
     const columns = 226;
     const rows = 289;
     // Survey grid: 226 x 289 samples over x -900..900, z -2000..300 (north row first), 1 unit = 8 m.
-    const surveyed = survey?.byteLength === columns * rows * 3
-      ? { height: new Uint16Array(survey, 0, columns * rows), forest: new Uint8Array(survey, columns * rows * 2) } : null;
+    // Survey layers: Uint16 height, then Uint8 forest share and Uint8 built-up share per cell.
+    const surveyed = survey?.byteLength === columns * rows * 4 ? {
+      height: new Uint16Array(survey, 0, columns * rows),
+      forest: new Uint8Array(survey, columns * rows * 2, columns * rows),
+      town: new Uint8Array(survey, columns * rows * 3)
+    } : null;
     function sample(grid, x, z) {
       const u = T.MathUtils.clamp((x + 900) / 1800 * (columns - 1), 0, columns - 1.001);
       const v = T.MathUtils.clamp((z + 2000) / 2300 * (rows - 1), 0, rows - 1.001);
@@ -497,14 +501,26 @@
       for (const side of [-1, 1]) airfieldLamps.push([side * 22.3, .18, z, .65, .26, .65]);
     }
     instances(world, edgeLights, airfieldLamps);
-    // Individual crowns only on lower slopes near the airfield, where the camera is close enough to see them.
+    // Coded hills: crowns only on lower slopes near the airfield. Surveyed ground: every forest the photo shows,
+    // so wooded ridges stand up as canopy instead of a flat green print.
     const canopyGroups = [[], [], []];
-    for (let placed = 0, tries = 0; placed < 2400 && tries < 40000; tries += 1) {
-      const x = -520 + roll() * 1040;
-      const z = 60 - roll() * 1300;
+    // Surveyed ground past ~300 units from the approach: solid, sun-shaded crowns, which read as canopy from afar
+    // where thin cards fade to pale specks.
+    const distantCanopy = [];
+    const treeBudget = surveyed ? (pixelBudget < 1e6 ? 10000 : 22000) : 2400;
+    for (let placed = 0, tries = 0; placed < treeBudget && tries < treeBudget * 16; tries += 1) {
+      const x = surveyed ? -900 + roll() * 1800 : -520 + roll() * 1040;
+      const z = surveyed ? 300 - roll() * 2300 : 60 - roll() * 1300;
       const y = groundHeight(x, z);
-      if (y < 1.5 || y > 95 || Math.abs(x) < 50 || (surveyed && sample(surveyed.forest, x, z) < 128)) continue;
-      const tree = 2.2 + roll() * 2.6;
+      if (surveyed ? y < .5 || roll() * 255 > sample(surveyed.forest, x, z) || (Math.abs(x) < 60 && z < -100 && z > -1200)
+        : y < 1.5 || y > 95 || Math.abs(x) < 50) continue;
+      if (surveyed && Math.hypot(x, Math.max(z - 280, -1000 - z, 0)) > 300) {
+        const crown = 2.4 + roll() * 2.2;
+        distantCanopy.push([x, y + crown * .35, z, crown, crown * (.7 + roll() * .4), crown]);
+        placed += 1;
+        continue;
+      }
+      const tree = surveyed ? 1.5 + roll() * 1.5 : 2.2 + roll() * 2.6;
       const kind = layered(x / 150, z / 150, 3) > .55 ? 2 : roll() < .5 ? 0 : 1;
       canopyGroups[kind].push([x, y + tree * .55, z, tree * .62, tree * (kind === 2 ? .8 : 1.05), tree * .6]);
       placed += 1;
@@ -515,6 +531,12 @@
       crown.castShadow = true;
       return crown;
     });
+    if (distantCanopy.length) {
+      const woods = instances(world, material('#ffffff', { roughness: 1, flatShading: true }), distantCanopy, new T.IcosahedronGeometry(1, 0));
+      const leaf = new T.Color();
+      // Korean hill forest: pine and oak greens, a few browner crowns.
+      distantCanopy.forEach((_, index) => woods.setColorAt(index, leaf.setHSL(.23 + roll() * .09, .24 + roll() * .12, .13 + roll() * .07)));
+    }
     // Blender-rendered trees (red pine, red pine, black pine, oak) as crossed cards replace the crowns once the atlas loads.
     new T.TextureLoader().load(new URL('models/trees.webp', scriptUrl).href, atlas => {
       atlas.colorSpace = T.SRGBColorSpace;
@@ -547,7 +569,7 @@
     });
     const city = [];
     const windows = [];
-    for (let i = 0; i < 125; i += 1) {
+    for (let i = 0; i < (surveyed ? 0 : 125); i += 1) {
       const side = i < 85 ? 1 : -1;
       const x = side * (78 + (i % 12) * 11 + random() * 6);
       const z = 116 - Math.floor(i % 83 / 12) * 21 + random() * 10;
@@ -577,6 +599,58 @@
     const skyline = instances(world, material('#c4c6b9',{map:facadeTexture}), city);
     city.forEach((_, index) => skyline.setColorAt(index, new T.Color().setHSL(.47 + random() * .13, .13, .36 + random() * .25)));
     const litWindows = instances(world, cityLights, windows);
+    // After dark about a third of the facade windows glow; the same grid as the facade so they line up.
+    const glow = document.createElement('canvas');
+    glow.width = 48;
+    glow.height = 96;
+    const lamps = glow.getContext('2d');
+    lamps.fillStyle = '#000';
+    lamps.fillRect(0, 0, 48, 96);
+    for (let y = 4; y < 92; y += 10) for (let x = 4; x < 45; x += 10) {
+      if (random() > .36) continue;
+      lamps.fillStyle = random() < .7 ? '#ffc977' : '#dfeaf2';
+      lamps.fillRect(x, y, 6, 6);
+    }
+    const glowTexture = new T.CanvasTexture(glow);
+    glowTexture.colorSpace = T.SRGBColorSpace;
+    const townWalls = material('#ffffff', { map: facadeTexture, emissiveMap: glowTexture, emissive: '#ffffff', emissiveIntensity: 0, roughness: .85 });
+    if (surveyed) {
+      // Towns where the photo shows roofs: low houses and workshops, with apartment slabs where roofs are densest.
+      // Blocks share a heading over a few hundred metres, as streets do.
+      const blocks = [];
+      const step = pixelBudget < 1e6 ? 2 : 1;
+      for (let r = 0; r < rows; r += 1) for (let c = (r % step); c < columns; c += step) {
+        const share = surveyed.town[r * columns + c] / 255;
+        if (share < .35) continue;
+        for (let k = share > .8 ? 2 : 1; k > 0; k -= 1) {
+          const x = -900 + (c + roll() - .5) * 1800 / (columns - 1);
+          const z = -2000 + (r + roll() - .5) * 2300 / (rows - 1);
+          if (flatSites.some(([x0, x1, z0, z1]) => x > x0 - 20 && x < x1 + 20 && z > z0 - 20 && z < z1 + 20)) continue;
+          const y = groundHeight(x, z);
+          if (y < -.3) continue;
+          const tower = share > .9 && roll() < .3;
+          const width = tower ? 1.6 + roll() * .6 : 1 + roll() * 1.6;
+          const depth = tower ? 4 + roll() * 3 : 1 + roll() * 1.8;
+          const height = tower ? 5 + roll() * 6 : .8 + roll() ** 2 * 2.4;
+          blocks.push([x, y, z, width, height, depth, valueNoise(x / 90, z / 90) * Math.PI, tower]);
+        }
+      }
+      const town = new T.InstancedMesh(unit, townWalls, blocks.length);
+      const tint = new T.Color();
+      blocks.forEach(([x, y, z, width, height, depth, turn, tower], index) => {
+        doll.position.set(x, y + height / 2 - .5, z);
+        doll.rotation.set(0, turn, 0);
+        doll.scale.set(width, height + 1, depth);
+        doll.updateMatrix();
+        town.setMatrixAt(index, doll.matrix);
+        // Korean towns from the air: pale concrete slabs, grey and brick low-rise, blue and green painted roofs.
+        const paint = tower ? ['#e4e1d8', '#d8d6cf', '#cfd3d4'] : ['#b9b5aa', '#9c9a94', '#a77f6a', '#6f8ea6', '#7d9a86', '#c9c4b6'];
+        town.setColorAt(index, tint.set(paint[Math.floor(roll() * paint.length)]).multiplyScalar(.85 + roll() * .2));
+      });
+      doll.rotation.set(0, 0, 0);
+      town.receiveShadow = true;
+      world.add(town);
+    }
     const clouds = group(world);
     // Fair-weather cumulus: sunlit domed tops over a flat, shaded base, painted once per variant.
     const cumulusSheets = [0, 1, 2].map(() => labelTexture(256, 128, ink => {
@@ -1249,6 +1323,7 @@
       ripples.opacity = mode === 'night' ? .18 : .34;
       edgeLights.emissiveIntensity = mode === 'night' ? 2.9 : .62;
       litWindows.visible = mode === 'night';
+      townWalls.emissiveIntensity = mode === 'night' ? 1.4 : 0;
       cityLights.emissiveIntensity = mode === 'night' ? 2 : .13;
       indoorSun.intensity = mode === 'night' ? 1.7 : 3.35;
     }
