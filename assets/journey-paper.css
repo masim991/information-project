@@ -1,0 +1,231 @@
+/* 기술 스택: 순수 CSS. 출국 준비 서류철의 종이 질감·A4 비율·그림자만 담당한다. */
+/* Only the departure folder uses these print materials. */
+.departure-scene .print-folder {
+  max-width: 960px;
+}
+
+.departure-scene .document-spread {
+  --folder-board: #a99a78;
+  --paper-stock: #fcfaf0;
+  --paper-fibres: none;
+  --paper-ink: #243744;
+  --paper-rule: #a5ad9f;
+  --folio-padding: clamp(26px, 4vw, 54px);
+  grid-template-columns: minmax(180px, .35fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(14px, 3vw, 33px);
+  padding: clamp(14px, 2vw, 23px) clamp(15px, 2.6vw, 29px) clamp(20px, 3vw, 32px);
+  border: 1px solid #807254;
+  border-radius: 4px 11px 8px 5px;
+  background:
+    linear-gradient(91deg, #f0e3bd2b, transparent 19%, #62553829 24%, transparent 38%),
+    var(--folder-board);
+  box-shadow: 0 3px 0 #766649, 0 20px 32px #13271f38;
+}
+
+.departure-scene .folder-spine {
+  grid-column: 2;
+  grid-row: 1;
+  inset: 16px auto 15px -14px;
+  width: 5px;
+  background: linear-gradient(90deg, #6f6246, #e2d7b4 46%, #89795a);
+  box-shadow: 1px 0 4px #52432e4d;
+}
+
+.departure-scene .document-spread .reading-contents {
+  position: relative;
+  margin-top: 10px;
+  padding: 14px 12px 19px;
+  border: solid #978c6e;
+  border-width: 1px 1px 2px;
+  border-radius: 2px;
+  background: #eee8d5;
+  color: var(--paper-ink);
+  box-shadow: 2px 4px 6px #463b2938;
+}
+
+.departure-scene .reading-contents .reading-label {
+  color: var(--paper-ink);
+  padding: 0 2px 7px;
+  margin: 0;
+  border-bottom: 2px solid #50616a;
+}
+
+.departure-scene .document-spread .reading-contents li {
+  border-color: #b7b19d;
+}
+
+.departure-scene .document-spread .reading-contents a[aria-current="page"] {
+  position: relative;
+  color: #19473b;
+  background: #e4eddb;
+  box-shadow: inset 3px 0 #3b6551;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.departure-scene .document-spread .reading-contents a[aria-current="page"]::before {
+  color: #19473b;
+}
+
+.departure-scene .document-spread .reading-paper,
+.departure-scene .document-spread .paper-turn {
+  border: 1px solid #b7b19c;
+  border-radius: 1px;
+  padding: var(--folio-padding);
+  color: var(--paper-ink);
+  background: var(--paper-surface);
+}
+
+.departure-scene .document-spread .reading-paper {
+  --paper-surface:
+    var(--paper-fibres, none) repeat,
+    linear-gradient(92deg, #82704e14, transparent 10%, #fffef84d 68%, #a9986f12),
+    var(--paper-stock);
+  aspect-ratio: 210 / 297;
+  height: auto;
+  /* A4 by default, but a long page grows instead of spilling past the sheet. */
+  min-height: auto;
+  box-shadow:
+    1px 3px #f0ebd8,
+    2px 4px #a99e84,
+    3px 6px #f2eedc,
+    4px 8px #a99e84,
+    7px 13px 18px #342d2440;
+}
+
+.departure-scene .reading-paper::before {
+  content: "";
+  position: absolute;
+  inset: 20px auto 23px 9px;
+  width: 9px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #827256 2.4px, #ded3b5 2.7px 3.6px, transparent 4px) 0 19% / 9px 9px no-repeat,
+    radial-gradient(circle, #827256 2.4px, #ded3b5 2.7px 3.6px, transparent 4px) 0 82% / 9px 9px no-repeat;
+}
+
+.departure-scene .reading-paper::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  right: -1px;
+  bottom: -1px;
+  width: 23px;
+  aspect-ratio: 1;
+  pointer-events: none;
+  background: linear-gradient(135deg, transparent 49%, #ccc09c 50%, #f9f2da 61%, #e1d8b8 68%);
+  clip-path: polygon(0 100%, 100% 0, 100% 100%);
+}
+
+.departure-scene .document-masthead {
+  min-height: 42px;
+  gap: 8px 16px;
+  margin-bottom: clamp(19px, 2.6vw, 31px);
+  padding: 8px 0 9px;
+  border-block: 1px solid #42545a;
+  color: #283e4b;
+}
+
+.departure-scene .document-folio {
+  border-left: 1px solid var(--paper-rule);
+  min-width: 3ch;
+  padding-left: 12px;
+  text-align: right;
+}
+
+.departure-scene .reading-article > h2 {
+  font-size: clamp(1.6rem, 3.2vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -.025em;
+}
+
+.departure-scene .document-checklist {
+  margin-block: 8px 19px;
+  padding: 0 0 0 2.4ch;
+  list-style-position: outside;
+  border-color: var(--paper-rule);
+}
+
+.departure-scene .document-checklist li {
+  padding: 8px 6px 8px 2px;
+}
+
+.departure-scene .document-checklist li + li {
+  border-color: #c4c8ba;
+}
+
+.departure-scene .reading-paper > .reading-pager {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--paper-rule);
+}
+
+.departure-scene .reading-paper .page-sources {
+  margin-block: 9px 18px;
+}
+
+.departure-scene .document-spread .paper-turn {
+  z-index: 3;
+  background-color: var(--paper-stock);
+  box-shadow: 5px 5px 16px #463e2b3d;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+
+.departure-scene .paper-turn :is(.reading-article, .reading-pager, .paper-turn-caption) {
+  transform: translateZ(.2px);
+  backface-visibility: hidden;
+}
+
+.departure-scene .paper-turn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid #b7b19c;
+  background:
+    var(--paper-fibres, none) repeat,
+    linear-gradient(90deg, #ae9a6224, transparent 34%, #5d472720),
+    #f0e9d4;
+  transform: rotateY(180deg) translateZ(.25px);
+  backface-visibility: hidden;
+}
+
+.departure-scene .document-spread .paper-turn[data-cover] {
+  background: linear-gradient(90deg, #283e31 0 4%, #4d6250 12%, #405744 84%, #354a3a);
+  color: #fff9e8;
+  border-color: #304637;
+}
+
+.departure-scene .paper-turn[data-cover]::after {
+  background:
+    var(--paper-fibres, none) repeat,
+    linear-gradient(90deg, #676a48, #898568 17%, #777556 82%, #524f36);
+  border-color: #5e5b43;
+}
+
+@media (max-width: 760px) {
+  .departure-scene .document-spread {
+    --folio-padding: clamp(14px, 4vw, 25px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+    padding: 9px 9px 15px;
+  }
+
+  .departure-scene .document-spread .reading-contents {
+    margin-top: 0;
+    padding: 9px 9px 11px;
+  }
+
+  .departure-scene .document-spread .reading-paper {
+    aspect-ratio: auto;
+  }
+
+  .departure-scene .reading-paper::before {
+    display: none;
+  }
+
+  .departure-scene .document-masthead {
+    margin-bottom: 16px;
+  }
+}

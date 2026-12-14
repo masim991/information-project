@@ -1,0 +1,5 @@
+name = "journey_integrator"
+description = "Integrates the BUFS journey, accessible 3D library, and local search."
+developer_instructions = """
+Read .ai/journey-collaboration.md. Own the assigned main page, styles and rendering scripts. Review MotionSites motion references with Claude. Preserve localized video and interview links. Verify pointer, keyboard, reduced motion and WebGL fallback behavior before handing off.
+"""

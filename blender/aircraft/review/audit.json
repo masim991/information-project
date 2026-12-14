@@ -1,0 +1,266 @@
+{
+ "antennas": {
+  "faces": 120,
+  "tris": 200,
+  "boundary_loops": 0,
+  "problems": []
+ },
+ "apu_exhaust": {
+  "faces": 192,
+  "tris": 352,
+  "boundary_loops": 1,
+  "problems": [
+   "1 vertices with 6+ edges"
+  ]
+ },
+ "belly_fairing": {
+  "faces": 1880,
+  "tris": 3680,
+  "boundary_loops": 0,
+  "problems": [
+   "2 vertices with 6+ edges"
+  ]
+ },
+ "fan_L": {
+  "faces": 1152,
+  "tris": 2016,
+  "boundary_loops": 0,
+  "problems": []
+ },
+ "fan_R": {
+  "faces": 1152,
+  "tris": 2016,
+  "boundary_loops": 0,
+  "problems": []
+ },
+ "fin": {
+  "faces": 912,
+  "tris": 1728,
+  "boundary_loops": 0,
+  "problems": [
+   "2 vertices with 6+ edges"
+  ]
+ },
+ "flap_fairings_L": {
+  "faces": 966,
+  "tris": 1848,
+  "boundary_loops": 0,
+  "problems": [
+   "6 vertices with 6+ edges"
+  ]
+ },
+ "flap_fairings_R": {
+  "faces": 966,
+  "tris": 1848,
+  "boundary_loops": 0,
+  "problems": [
+   "6 vertices with 6+ edges"
+  ]
+ },
+ "fuselage": {
+  "faces": 9344,
+  "tris": 18560,
+  "boundary_loops": 0,
+  "problems": [
+   "2 vertices with 6+ edges"
+  ]
+ },
+ "gear_main_L": {
+  "faces": 372,
+  "tris": 544,
+  "boundary_loops": 2,
+  "problems": [
+   "13 vertices with 6+ edges",
+   "224 self-intersecting face pairs"
+  ]
+ },
+ "gear_main_R": {
+  "faces": 372,
+  "tris": 544,
+  "boundary_loops": 2,
+  "problems": [
+   "13 vertices with 6+ edges",
+   "224 self-intersecting face pairs"
+  ]
+ },
+ "gear_nose": {
+  "faces": 384,
+  "tris": 548,
+  "boundary_loops": 4,
+  "problems": [
+   "15 vertices with 6+ edges",
+   "275 self-intersecting face pairs"
+  ]
+ },
+ "hstab_L": {
+  "faces": 748,
+  "tris": 1408,
+  "boundary_loops": 0,
+  "problems": [
+   "2 vertices with 6+ edges"
+  ]
+ },
+ "hstab_R": {
+  "faces": 748,
+  "tris": 1408,
+  "boundary_loops": 0,
+  "problems": [
+   "2 vertices with 6+ edges"
+  ]
+ },
+ "light_green": {
+  "faces": 36,
+  "tris": 48,
+  "boundary_loops": 0,
+  "problems": [
+   "2 vertices with 6+ edges"
+  ]
+ },
+ "light_red": {
+  "faces": 108,
+  "tris": 144,
+  "boundary_loops": 0,
+  "problems": [
+   "6 vertices with 6+ edges"
+  ]
+ },
+ "nacelle_L": {
+  "faces": 3136,
+  "tris": 6208,
+  "boundary_loops": 1,
+  "problems": [
+   "1 vertices with 6+ edges"
+  ]
+ },
+ "nacelle_R": {
+  "faces": 3136,
+  "tris": 6208,
+  "boundary_loops": 1,
+  "problems": [
+   "1 vertices with 6+ edges"
+  ]
+ },
+ "probes": {
+  "faces": 192,
+  "tris": 256,
+  "boundary_loops": 0,
+  "problems": [
+   "12 vertices with 6+ edges",
+   "40 self-intersecting face pairs"
+  ]
+ },
+ "pylon_L": {
+  "faces": 496,
+  "tris": 960,
+  "boundary_loops": 0,
+  "problems": [
+   "2 vertices with 6+ edges"
+  ]
+ },
+ "pylon_R": {
+  "faces": 496,
+  "tris": 960,
+  "boundary_loops": 0,
+  "problems": [
+   "2 vertices with 6+ edges"
+  ]
+ },
+ "spinner_L": {
+  "faces": 336,
+  "tris": 624,
+  "boundary_loops": 1,
+  "problems": [
+   "1 vertices with 6+ edges"
+  ]
+ },
+ "spinner_R": {
+  "faces": 336,
+  "tris": 624,
+  "boundary_loops": 1,
+  "problems": [
+   "1 vertices with 6+ edges"
+  ]
+ },
+ "static_wicks": {
+  "faces": 234,
+  "tris": 312,
+  "boundary_loops": 0,
+  "problems": [
+   "26 vertices with 6+ edges"
+  ]
+ },
+ "wheel_main_L_in": {
+  "faces": 1248,
+  "tris": 2400,
+  "boundary_loops": 0,
+  "problems": [
+   "2 vertices with 6+ edges"
+  ]
+ },
+ "wheel_main_L_out": {
+  "faces": 1248,
+  "tris": 2400,
+  "boundary_loops": 0,
+  "problems": [
+   "2 vertices with 6+ edges"
+  ]
+ },
+ "wheel_main_R_in": {
+  "faces": 1248,
+  "tris": 2400,
+  "boundary_loops": 0,
+  "problems": [
+   "2 vertices with 6+ edges"
+  ]
+ },
+ "wheel_main_R_out": {
+  "faces": 1248,
+  "tris": 2400,
+  "boundary_loops": 0,
+  "problems": [
+   "2 vertices with 6+ edges"
+  ]
+ },
+ "wheel_nose_L": {
+  "faces": 1248,
+  "tris": 2400,
+  "boundary_loops": 0,
+  "problems": [
+   "2 vertices with 6+ edges"
+  ]
+ },
+ "wheel_nose_R": {
+  "faces": 1248,
+  "tris": 2400,
+  "boundary_loops": 0,
+  "problems": [
+   "2 vertices with 6+ edges"
+  ]
+ },
+ "wheel_wells": {
+  "faces": 128,
+  "tris": 192,
+  "boundary_loops": 2,
+  "problems": [
+   "2 vertices with 6+ edges"
+  ]
+ },
+ "wing_L": {
+  "faces": 2240,
+  "tris": 4368,
+  "boundary_loops": 0,
+  "problems": [
+   "2 vertices with 6+ edges",
+   "4 duplicate verts"
+  ]
+ },
+ "wing_R": {
+  "faces": 2240,
+  "tris": 4368,
+  "boundary_loops": 0,
+  "problems": [
+   "2 vertices with 6+ edges",
+   "4 duplicate verts"
+  ]
+ }
+}

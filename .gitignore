@@ -1,0 +1,23 @@
+# Private documents and working notes: never published (CLAUDE.md privacy rule).
+*.docx
+_workspace/
+
+# Generated all-in-one copy; it is out of date and its build script is not in this repo.
+웹사이트_단일파일.html
+
+# Blender sources and renders; the site only loads the exported models it uses.
+blender/
+
+# Media the site does not reference (kept locally, too large for the repo).
+assets/bufs-aerial-60s.mp4
+assets/bufs-aerial-720p.mp4
+assets/bufs-aerial-locator.mp4
+assets/bufs-campus-plaza.jpg
+assets/campus-preview.png
+assets/hero-preview.png
+assets/journey-approach.webp
+assets/journey-arrivals.webp
+assets/journey-terminal-gate.webp
+assets/journey-touchdown.webp
+
+__pycache__/

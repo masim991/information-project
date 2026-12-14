@@ -1,0 +1,175 @@
+<!doctype html>
+<!-- 기술 스택: 빌드 없는 정적 HTML + CSS + 바닐라 JS, 3D는 three.js r160(WebGL). GitHub Pages에서 그대로 서비스한다. -->
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="부산외대와 금정구의 유학 생활을 안내합니다.">
+  <title>부산외대에서 만나는 하루</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="assets/journey-paper.css">
+  <script src="content.js" defer></script>
+  <script src="assets/journey-pen.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="assets/journey-flight.js" defer></script>
+  <script src="assets/journey-library.js" defer></script>
+</head>
+<body class="journey-site">
+  <a class="skip" href="#main" data-t="skip">본문으로 건너뛰기</a>
+  <header class="site-header"><div class="header-inner">
+    <a class="brand" href="#top" data-journey-link><span data-t="title">부산외대에서 만나는 하루</span></a>
+    <nav class="journey-nav" aria-label="여정 구간" data-aria="journeyRoute">
+      <a href="#top" data-journey-link data-step="top" data-t="flightStep">비행</a>
+      <a href="#prepare" data-journey-link data-step="prepare" data-t="prepareStep">출국 준비</a>
+      <a href="#explore" data-journey-link data-step="explore" data-t="libraryStop">도서관</a>
+    </nav>
+    <div class="languages" role="group" aria-label="언어 선택" data-aria="language"><button type="button" lang="ko" data-lang="ko" aria-pressed="true">한국어</button><button type="button" lang="ja" data-lang="ja" aria-pressed="false">日本語</button><button type="button" lang="en" data-lang="en" aria-pressed="false">English</button></div>
+  </div></header>
+  <div class="terminal-doors" id="terminal-doors" aria-hidden="true" hidden>
+    <div class="terminal-hall"></div>
+    <div class="terminal-gate-frame"><div class="terminal-door-left"></div><div class="terminal-door-right"></div></div>
+  </div>
+  <main id="main">
+  <section id="top" class="journey" data-scene data-camera-loading aria-labelledby="journey-title">
+    <div class="flight-stage">
+      <div class="journey-art" aria-hidden="true">
+        <div class="flight-window"></div>
+        <div class="runway-exterior"></div>
+        <canvas id="flight-depth" hidden></canvas>
+      </div>
+      <div class="wrap flight-stage-content">
+        <div class="flight-intro">
+          <h1 id="journey-title" tabindex="-1" data-t="journeyTitle">부산외대로 가는 여정</h1>
+          <p data-t="flightIntroText">창가에서 바라본 부산. 스크롤을 내리며 활주로까지 함께 가요.</p>
+        </div>
+        <div class="flight-cue">
+          <a id="scroll-to-runway" href="#runway" class="flight-scroll-link"><span aria-hidden="true">↓</span> <span data-t="scrollToRunway">아래로 내려 착륙 보기</span></a>
+          <button type="button" id="flight-drift-toggle" class="flight-drift-toggle" data-t="pauseFlight">창가 움직임 멈추기</button>
+        </div>
+        <div class="flight-final" hidden>
+          <h2 data-t="runwayTitle">부산의 활주로에 닿았어요</h2>
+          <a href="#prepare" class="hero-link" data-journey-link data-t="prepareCta">출국준비를 해요</a>
+        </div>
+      </div>
+    </div>
+    <div id="runway" aria-hidden="true"></div>
+  </section>
+  <section id="prepare" class="departure-scene" data-scene aria-labelledby="prepare-title" hidden>
+    <div class="wrap departure-intro">
+      <h1 id="prepare-title" tabindex="-1" data-t="prepareTitle">한국으로 떠나기 전에</h1>
+      <p data-t="prepareIntro">서류철에서 필요한 항목을 골라 출국 전 확인할 내용을 살펴보세요.</p>
+    </div>
+    <div class="wrap print-folder">
+      <div class="reading-spread document-spread">
+        <div class="folder-spine" aria-hidden="true"></div>
+        <nav class="reading-contents" id="prepare-contents" aria-label="출국 준비 서류 목차" data-aria="prepareContents"></nav>
+        <div class="reading-paper" id="prepare-paper">
+          <div class="paper-turn" aria-hidden="true" inert></div>
+          <article class="reading-article" id="prepare-entry"></article>
+          <div class="reading-pager" id="prepare-pager"></div>
+        </div>
+      </div>
+      <div class="next-stage">
+        <a href="#explore" class="hero-link" data-journey-link data-t="startStudent">유학생활 시작</a>
+      </div>
+    </div>
+  </section>
+  <section id="explore" class="library-visit" data-scene aria-labelledby="explore-title" hidden>
+    <div class="wrap library-head">
+      <h1 id="explore-title" tabindex="-1" data-t="libraryTitle">유학 안내 도서관</h1>
+      <p data-t="shelfIntro">책장에서 주제를 골라 펼쳐 보세요. 책마다 목차에서 필요한 페이지로 이동할 수 있어요.</p>
+    </div>
+    <div class="wrap library-stack">
+      <canvas id="library-scene" class="library-scene" aria-hidden="true" hidden></canvas>
+      <div class="library-shelf" role="group" data-aria="bookSelection" aria-label="안내 책 선택">
+        <button class="guide-book book-campus" type="button" data-journey-book="academics" aria-pressed="false" aria-controls="book-reader">
+          <span class="book-cover"><strong data-t="bookAcademics">학교생활</strong><span data-t="bookAcademicsNote">시간표 · 도서관 · 행사</span></span>
+        </button>
+        <button class="guide-book book-before" type="button" data-journey-book="support" aria-pressed="false" aria-controls="book-reader">
+          <span class="book-cover"><strong data-t="bookSupport">유학생 지원</strong><span data-t="bookSupportNote">장학금 · 학교 지원</span></span>
+        </button>
+        <button class="guide-book book-life" type="button" data-journey-book="life" aria-pressed="false" aria-controls="book-reader">
+          <span class="book-cover"><strong data-t="lifeTitle">부산 생활</strong><span data-t="lifeTopics">먹거리 · 나들이 · 아르바이트</span></span>
+        </button>
+        <button class="guide-book book-videos" type="button" data-journey-book="videos" aria-pressed="false" aria-controls="book-reader">
+          <span class="book-cover"><strong data-t="videosTitle">캠퍼스 영상</strong><span data-t="videosTopics">항공 영상 · 버스 안내</span></span>
+        </button>
+        <button class="guide-book book-stories" type="button" data-journey-book="interviews" aria-pressed="false" aria-controls="book-reader">
+          <span class="book-cover"><strong data-t="stories">유학생의 이야기</strong><span data-t="storiesTopics">세 학생의 인터뷰</span></span>
+        </button>
+      </div>
+      <section id="book-reader" class="open-book" aria-labelledby="book-title" hidden>
+        <div class="book-heading"><h2 id="book-title" tabindex="-1"></h2><a href="#explore" data-journey-link data-t="returnBooks">책장으로 돌아가기</a></div>
+        <div class="reading-spread book-spread">
+          <nav class="reading-contents" id="book-contents" aria-label="책 목차" data-aria="bookContents"></nav>
+          <div class="reading-paper" id="book-paper">
+            <div class="paper-turn" aria-hidden="true" inert></div>
+            <article class="reading-article" id="book-entry"></article>
+            <div id="watch" class="book-media" hidden>
+        <article class="media-item" data-media="bus" hidden>
+          <div class="media-frame route">
+            <p class="media-status" data-t="videoPending">영상 준비 중</p>
+            <span class="illustrative" data-t="busIllustration">예시 이미지</span>
+          </div>
+          <div class="media-body">
+            <h2 data-t="busTitle">버스로 부산외대 가는 길</h2>
+            <p data-t="busGuide">마을버스 금정구3번은 부산외대에서 남산역까지 갔다가 돌아오는 순환 노선이에요.</p>
+            <h3 class="bus-times-title" data-t="busTimesTitle">금정구3번 한눈에 보기</h3>
+            <dl class="bus-times">
+              <div><dt data-t="busFirstLabel">첫차</dt><dd>07:00</dd></div>
+              <div><dt data-t="busLastLabel">막차</dt><dd>23:00</dd></div>
+              <div><dt data-t="busGapLabel">배차간격</dt><dd data-t="busGapValue">약 10분</dd></div>
+            </dl>
+            <p class="bus-stops"><strong data-t="busStopsLabel">정류장</strong> <span data-t="busStops"></span></p>
+            <p class="bus-source" data-t="busSource"></p>
+            <a class="action blue" href="https://m.map.kakao.com/actions/busDetailInfo?busId=B37721" target="_blank" rel="noopener noreferrer"><span data-t="busLink">카카오맵에서 노선·실시간 위치 보기</span><span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+        <article class="media-item" data-media="campus" hidden>
+          <div class="media-frame aerial">
+            <p class="media-status" data-t="videoPending">영상 준비 중</p>
+          </div>
+          <div class="media-body">
+            <h2 data-t="airTitle">하늘에서 보는 부산외대</h2>
+            <p data-t="mapGuide">오른쪽 위 지도의 핀이 영상에 보이는 구역으로 이동합니다.</p>
+            <a class="action green" href="https://www.bufs.ac.kr/map/" target="_blank" rel="noopener noreferrer"><span data-t="mapLink">캠퍼스 지도 보기</span><span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+
+            </div>
+            <div class="reading-pager" id="book-pager"></div>
+          </div>
+        </div>
+      </section>
+      <details class="library-search">
+        <summary data-t="guideLabel">유학 정보 검색</summary>
+        <form id="guide-search" role="search">
+          <label for="guide-query" data-t="guideLabel">유학 정보 검색</label>
+          <div class="guide-search-row">
+            <input id="guide-query" type="search" maxlength="120" enterkeyhint="search" autocomplete="off">
+            <button type="submit" data-t="searchGuide">검색</button>
+          </div>
+        </form>
+        <p id="guide-status" role="status"></p>
+        <ul id="guide-matches"></ul>
+      </details>
+      <a class="library-reference" href="https://oiaglobal.bufs.ac.kr/libraries" target="_blank" rel="noopener noreferrer" data-t="libraryReference">부산외대 중앙도서관 시설 안내 ↗</a>
+    </div>
+  </section>
+  </main><footer><div class="wrap footer-inner"><p data-t="footer">부산외대에서 만나는 하루 · 유학생 안내 프로젝트</p><a href="https://oiaglobal.bufs.ac.kr/" target="_blank" rel="noopener noreferrer" data-t="official">부산외대 국제교류처 ↗</a></div>
+    <div class="wrap credits">
+      <details>
+        <summary data-t="credits">사진과 로고 출처</summary>
+        <ul>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Busan_University_of_Foreign_Studies-Campus_Overview.jpg" data-t="overviewCredit">전경 사진 · 부산외국어대학교 (2013)</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:BUFS.jpg" data-t="plazaCredit">교내 사진 · Donggeon (2015)</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+          <li><a href="https://www.bufs.ac.kr/bbs/board.php?bo_table=aboutbufs" data-t="logoCredit">로고 · 부산외국어대학교 공식 홈페이지</a></li>
+          <li><a href="https://www.openstreetmap.org/copyright" data-t="mapCredit">영상 위치 지도 · © OpenStreetMap 기여자 (ODbL)</a></li>
+          <li><a href="https://www.bufs.ac.kr/map/" data-t="zoneCredit">영상 구역 분류 · 부산외대 공식 캠퍼스 지도</a></li>
+        </ul>
+        <p data-t="cropCredit">사진은 원본을 사용했으며 화면 크기에 따라 일부가 잘려 보일 수 있습니다.</p>
+        <p data-t="journeyVisualCredit">기내·활주로·공항문은 3D로 연출했습니다. 도서관은 부산외대 중앙도서관 사진을 참고했습니다.</p>
+      </details>
+    </div>
+  </footer>
+</body></html>

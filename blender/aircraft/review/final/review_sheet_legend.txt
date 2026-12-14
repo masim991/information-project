@@ -1,0 +1,13 @@
+rows x cols (top-left first):
+silhouette / fq
+silhouette / right
+silhouette / front
+silhouette / rq
+matcap / fq
+matcap / right
+matcap / front
+matcap / rq
+wire / fq
+wire / right
+wire / front
+wire / rq

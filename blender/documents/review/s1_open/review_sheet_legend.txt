@@ -1,0 +1,9 @@
+rows x cols (top-left first):
+matcap / front
+matcap / top
+matcap / threequarter
+matcap / low
+wire / front
+wire / top
+wire / threequarter
+wire / low

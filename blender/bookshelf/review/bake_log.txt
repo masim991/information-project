@@ -1,0 +1,156 @@
+00:02.766  blend            | Read blend: "C:\Users\magab\Documents\ChatGPT\청해진 IT Project\blender\bookshelf\bookshelf.blend"
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+INFO Draco is available, use library at C:\Users\magab\AppData\Local\Programs\Blender\blender-5.2.3-windows-x64\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Users\magab\AppData\Local\Programs\Blender\blender-5.2.3-windows-x64\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+10:31:12 | INFO: Starting glTF 2.0 export
+10:31:12 | INFO: Extracting primitive: book_academics_mesh
+10:31:12 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+10:31:12 | INFO: Primitives created: 1
+10:31:12 | INFO: Extracting primitive: book_academics_cover_mesh
+10:31:12 | INFO: Primitives created: 1
+10:31:12 | INFO: Extracting primitive: book_academics_leaf1_mesh
+10:31:12 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+10:31:12 | INFO: Primitives created: 1
+10:31:12 | INFO: Extracting primitive: book_academics_leaf2_mesh
+10:31:12 | INFO: Primitives created: 1
+10:31:12 | INFO: Extracting primitive: book_academics_leaf3_mesh
+10:31:12 | INFO: Primitives created: 1
+10:31:12 | INFO: Extracting primitive: book_interviews_mesh
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: book_interviews_cover_mesh
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: book_interviews_leaf1_mesh
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: book_interviews_leaf2_mesh
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: book_interviews_leaf3_mesh
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: book_life_mesh
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: book_life_cover_mesh
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: book_life_leaf1_mesh
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: book_life_leaf2_mesh
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: book_life_leaf3_mesh
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: book_support_mesh
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: book_support_cover_mesh
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: book_support_leaf1_mesh
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: book_support_leaf2_mesh
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: book_support_leaf3_mesh
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: book_videos_mesh
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: book_videos_cover_mesh
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: book_videos_leaf1_mesh
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: book_videos_leaf2_mesh
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: book_videos_leaf3_mesh
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: bookshelf_case
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_03
+10:31:13 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_32
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_14
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_34
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_27
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_25
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_16
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_02
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_24
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_18
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_35
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_20
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_04
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_11
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_01
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_13
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_38
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_28
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_36
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_17
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_00
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_08
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_39
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_23
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_12
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_26
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_09
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_07
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_10
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_37
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_29
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_22
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_15
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_05
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_31
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_19
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_33
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_21
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_06
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: fillbook_mesh_30
+10:31:13 | INFO: Primitives created: 1
+10:31:13 | INFO: Extracting primitive: label_holder_mesh
+10:31:13 | INFO: Primitives created: 2
+10:31:14 | INFO: Finished glTF 2.0 export in 1.6851038932800293 s
+
+EXPORTED C:\Users\magab\Documents\ChatGPT\청해진 IT Project\blender\bookshelf\bookshelf.glb 4945964
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:37:16)
+
+Blender quit

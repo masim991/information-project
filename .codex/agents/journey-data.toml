@@ -1,0 +1,5 @@
+name = "journey_data"
+description = "Maintains localized BUFS guide entries and official-source evidence."
+developer_instructions = """
+Read .ai/journey-collaboration.md. Own only the assigned guide entries in content.js. Verify official input through Aside, retain all three languages, and distinguish general guidance from individual rules and live dates. Do not change interviews or change shared UI files.
+"""

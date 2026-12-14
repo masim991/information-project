@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- 기술 스택: 정적 HTML. 인터뷰 내용은 content.js, 렌더링은 app.js가 맡는다. -->
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="부산외대 유학생 세 명이 들려주는 유학 생활 인터뷰">
+  <title>유학생의 이야기 · 부산외대에서 만나는 하루</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="content.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body class="interview-page">
+  <a class="skip" href="#main" data-t="skip">본문으로 건너뛰기</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" data-localized-link>
+        <span data-t="title">부산외대에서 만나는 하루</span>
+      </a>
+      <div class="languages" role="group" aria-label="언어 선택" data-aria="language">
+        <button type="button" lang="ko" data-lang="ko" aria-pressed="true">한국어</button>
+        <button type="button" lang="ja" data-lang="ja" aria-pressed="false">日本語</button>
+        <button type="button" lang="en" data-lang="en" aria-pressed="false">English</button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap interview-reading">
+    <div class="interview-intro">
+      <a class="story-link" href="index.html#stories" data-localized-link><span aria-hidden="true">←</span> <span data-t="backToStories">메인으로 돌아가기</span></a>
+      <h1 data-t="stories">유학생의 이야기</h1>
+      <nav id="interview-people" aria-label="인터뷰이 바로가기" data-aria="interviewPeople" hidden></nav>
+    </div>
+    <div id="interviews" class="interviews">
+      <p class="story-empty" data-t="storiesEmpty">인터뷰 내용을 준비하고 있습니다.</p>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap footer-inner"><p data-t="footer">부산외대에서 만나는 하루 · 유학생 안내 프로젝트</p></div>
+  </footer>
+</body>
+</html>

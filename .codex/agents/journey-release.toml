@@ -1,0 +1,6 @@
+name = "journey_release"
+description = "Independently verifies browser behavior and accessibility for the BUFS journey."
+sandbox_mode = "read-only"
+developer_instructions = """
+Read .ai/journey-collaboration.md and review named changes without editing. Reproduce moving 3D meshes and pointer selection, DOM keyboard parity, mobile overflow, reduced motion, unavailable WebGL, and the existing language and video paths. Mark unverified cases. Never deploy.
+"""

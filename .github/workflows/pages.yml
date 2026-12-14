@@ -1,0 +1,39 @@
+name: Deploy static site to GitHub Pages
+
+on:
+  push:
+    branches:
+      - 'feat/intro-scroll-smoothing'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/configure-pages@v5
+      - name: Assemble site without image assets
+        run: |
+          mkdir -p site/assets
+          cp index.html interviews.html app.js content.js style.css site/
+          cp assets/*.woff2 assets/journey-flight.js assets/journey-library.js assets/journey-pen.js assets/journey-paper.css assets/three-r160.min.js site/assets/
+          cp assets/bufs-aerial-zones.mp4 assets/bufs-aerial-zones-en.mp4 assets/bufs-aerial-zones-ja.mp4 assets/bufs-busRoad.mp4 site/assets/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
