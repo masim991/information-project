@@ -8,10 +8,11 @@ import cv2
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MODELS = {name: f'{name}/{name}.glb' for name in ('aircraft', 'documents', 'bookshelf')}
-MODELS.update({name: f'env/{name}.glb' for name in ('desk', 'hangar', 'tower')})
+# env3: the same models retextured with CC0 photo scans (sources in blender/env3/SOURCES.md).
+MODELS = {'aircraft': 'aircraft/aircraft.glb'}
+MODELS.update({name: f'env3/{name}.glb' for name in ('documents', 'bookshelf', 'desk', 'hangar', 'tower')})
 # Background textures from blender/env: source, target, longest side.
-TEXTURES = [('env2/trees.png', 'trees.webp', 1024), ('env/terrazzo_color.jpg', 'terrazzo.webp', 1024),
+TEXTURES = [('env3/trees.png', 'trees.webp', 1024), ('env/terrazzo_color.jpg', 'terrazzo.webp', 1024),
             ('env2/canopy.jpg', 'canopy.webp', 1024), ('env2/canopy_height.png', 'canopy-height.webp', 512)]
 
 
@@ -91,11 +92,39 @@ def built_up():
     roofs = ((busy > 22) & (green - np.maximum(red, blue) < 2) & (gray > 85)) | ((blue > red + 12) & (blue > green) & (gray > 80))
     # Opening drops roads and field edges (1-2 px wide); the blur keeps only places where roofs crowd together.
     roofs = cv2.morphologyEx(roofs.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)).astype(np.float32)
-    town = (cv2.blur(roofs, (11, 11)) > .42).astype(np.float32)
-    return np.round(cv2.resize(town, (226, 289), interpolation=cv2.INTER_AREA) * 255).astype(np.uint8)
+    return (cv2.blur(roofs, (11, 11)) > .42).astype(np.float32)
 
 
-town = built_up()
+def ground_classes(town):
+    """512 x 650 land mask for close-range ground detail, from the same photo so it lines up exactly:
+    R paddy and field, G forest, B built-up. Water (dark, smooth and bluish in the photo) stays black."""
+    size = (512, 650)
+    photo = cv2.imdecode(np.fromfile(ROOT / 'blender' / 'terrain' / 'color.jpg', np.uint8), cv2.IMREAD_COLOR).astype(np.float32)
+    gray = photo.mean(2)
+    busy = np.sqrt(np.maximum(cv2.blur(gray * gray, (9, 9)) - cv2.blur(gray, (9, 9)) ** 2, 0))
+    wet = ((gray < 75) & (busy < 7) & (photo[..., 0] >= photo[..., 2] - 4)).astype(np.uint8)
+    wet = cv2.morphologyEx(wet, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8)).astype(np.float32)
+    woods = cv2.resize(forest.astype(np.float32) / 255, size)
+    built = cv2.resize(town, size, interpolation=cv2.INTER_AREA)
+    dry = 1 - cv2.resize(wet, size, interpolation=cv2.INTER_AREA)
+    dry = np.maximum(dry, woods)  # shaded forest is dark and smooth too, but it is not water
+    built = np.minimum(built, dry) * (1 - woods)
+    fields = dry * (1 - woods) * (1 - built)
+    # The airfield is mown grass (the photo there is already painted over), not paddies.
+    (x0, y0), (x1, y1) = [((x + 900) / 1800 * size[0], (z + 2000) / 2300 * size[1]) for x, z in ((-185, -1175), (185, -125))]
+    fields[int(y0):int(y1), int(x0):int(x1)] = 0
+    mask = cv2.GaussianBlur(np.dstack([built, woods, fields]), (0, 0), 1.2)  # BGR order for OpenCV
+    ok, webp = cv2.imencode('.webp', np.round(mask * 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 90])
+    assert ok
+    (ROOT / 'assets' / 'models' / 'ground-classes.webp').write_bytes(webp.tobytes())
+    print(f'ground-classes.webp: {size[0]}x{size[1]}, {len(webp) // 1024} KB')
+
+
+# OpenStreetMap building outlines (ODbL), already converted to scene units by blender/buildings/build_buildings.py.
+(ROOT / 'assets' / 'models' / 'buildings.bin').write_bytes((ROOT / 'blender' / 'buildings' / 'buildings.bin').read_bytes())
+town_photo = built_up()
+ground_classes(town_photo)
+town = np.round(cv2.resize(town_photo, (226, 289), interpolation=cv2.INTER_AREA) * 255).astype(np.uint8)
 print(f'terrain.bin: town cells {round((town > 90).mean() * 100, 1)}%')
 (ROOT / 'assets' / 'models' / 'terrain.bin').write_bytes(heights + forest.tobytes() + town.tobytes())
 for source, target, size in TEXTURES:

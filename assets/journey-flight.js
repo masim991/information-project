@@ -29,15 +29,17 @@
     if (!entries.some(entry => entry.isIntersecting) || reduced.matches) return;
     visibility.disconnect();
     // Surveyed ground (real elevation and forest mask, see tools/pack-glb.py); without it the coded hills are used.
-    const survey = fetch(new URL('models/terrain.bin', scriptUrl)).then(reply => reply.ok ? reply.arrayBuffer() : null).catch(() => null);
-    Promise.all([window.loadJourneyThree(), survey]).then(([T, data]) => setup(T, data)).catch(() => journey.removeAttribute('data-camera-loading'));
+    const binary = name => fetch(new URL(`models/${name}`, scriptUrl)).then(reply => reply.ok ? reply.arrayBuffer() : null).catch(() => null);
+    // OpenStreetMap building outlines and heights for the same area (see tools/pack-glb.py).
+    Promise.all([window.loadJourneyThree(), binary('terrain.bin'), binary('buildings.bin')])
+      .then(([T, data, footprints]) => setup(T, data, footprints)).catch(() => journey.removeAttribute('data-camera-loading'));
   });
   visibility.observe(journey);
   reduced.addEventListener('change', () => {
     if (!reduced.matches && !journey.flightRenderer) visibility.observe(journey);
   });
 
-  function setup(T, survey) {
+  function setup(T, survey, footprints) {
     const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' });
     renderer.outputColorSpace = T.SRGBColorSpace;
     renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -446,6 +448,50 @@
         terrainGeometry.setAttribute('color', new T.Float32BufferAttribute(relief.flatMap(shade => [shade, shade, shade]), 3));
         terrain.material.map = photo;
         terrain.material.color.set('#ffffff');
+        // The photo is ~7 m a pixel, soft close up. Within a few hundred units of the camera a land mask cut from the same
+        // photo adds what that blur hides: paddy plots and their bunds, lots and lanes in towns, crown mottling in woods.
+        const landClasses = { value: new T.DataTexture(new Uint8Array(4), 1, 1) };
+        landClasses.value.needsUpdate = true;
+        new T.TextureLoader().load(new URL('models/ground-classes.webp', scriptUrl).href, mask => { landClasses.value = mask; requestDraw(); });
+        terrain.material.onBeforeCompile = shader => {
+          shader.uniforms.landClasses = landClasses;
+          shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\nvarying vec3 vGround;')
+            .replace('#include <project_vertex>', '#include <project_vertex>\nvGround = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+          shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', `#include <common>
+varying vec3 vGround;
+uniform sampler2D landClasses;
+float groundHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float groundNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(groundHash(i), groundHash(i + vec2(1, 0)), f.x), mix(groundHash(i + vec2(0, 1)), groundHash(i + 1.0), f.x), f.y);
+}`)
+            .replace('#include <map_fragment>', `#include <map_fragment>
+{
+  float reach = 1.0 - smoothstep(90.0, 420.0, distance(vGround, cameraPosition));
+  if (reach > 0.0) {
+    vec3 land = texture2D(landClasses, vMapUv).rgb;
+    vec2 p = vGround.xz;
+    float grain = 0.84 + 0.32 * (0.6 * groundNoise(p * 1.7) + 0.4 * groundNoise(p * 6.3));
+    // Paddies about 100 x 40 m (12.5 x 5 units), the grid turning slowly across the plain.
+    float turn = 0.35 + 0.6 * groundNoise(p / 260.0);
+    vec2 plotSize = vec2(10.0, 4.0) + vec2(5.0, 2.0) * groundNoise(p / 180.0 + 7.0);
+    vec2 q = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * p / plotSize;
+    vec2 edge = min(fract(q), 1.0 - fract(q)) * plotSize;
+    float bund = (1.0 - smoothstep(0.1, 0.3, min(edge.x, edge.y))) * clamp(1.0 - fwidth(q.y) * 4.0, 0.0, 1.0);
+    vec3 paddy = mix(vec3(0.86, 0.96, 0.84), vec3(1.12, 1.05, 0.86), groundHash(floor(q))) * (1.0 - 0.2 * bund);
+    vec2 lot = p / 2.6;
+    vec2 side = min(fract(lot), 1.0 - fract(lot)) * 2.6;
+    float lane = (1.0 - smoothstep(0.12, 0.3, min(side.x, side.y))) * clamp(1.0 - fwidth(lot.x) * 4.0, 0.0, 1.0);
+    vec3 block = vec3(0.82 + 0.36 * groundHash(floor(lot))) * (1.0 - 0.38 * lane);
+    vec3 woods = vec3(0.72 + 0.5 * groundNoise(p * 2.4));
+    vec3 detail = mix(vec3(1.0), paddy, land.r) * mix(vec3(1.0), block, land.b) * mix(vec3(1.0), woods, land.g);
+    diffuseColor.rgb *= mix(vec3(1.0), detail * grain, reach);
+  }
+}`);
+        };
         terrain.material.needsUpdate = true;
         requestDraw();
       });
@@ -614,14 +660,82 @@
     const glowTexture = new T.CanvasTexture(glow);
     glowTexture.colorSpace = T.SRGBColorSpace;
     const townWalls = material('#ffffff', { map: facadeTexture, emissiveMap: glowTexture, emissive: '#ffffff', emissiveIntensity: 0, roughness: .85 });
+    const townSurfaces = [townWalls];
+    for (const sheet of [facadeTexture, glowTexture]) sheet.wrapS = sheet.wrapT = T.RepeatWrapping;
     if (surveyed) {
       // Towns where the photo shows roofs: low houses and workshops, with apartment slabs where roofs are densest.
       // Blocks share a heading over a few hundred metres, as streets do.
       const blocks = [];
       const step = pixelBudget < 1e6 ? 2 : 1;
+      const mapped = new Uint8Array(columns * rows);
+      if (footprints) {
+        // OpenStreetMap outlines (layout in blender/buildings/FORMAT.md), extruded into one mesh: walls tile the
+        // facade, flat roofs in the roof colour of their kind. Heights are real (or levels x 3 m) and, like the
+        // relief, stretched so the town reads from the air.
+        const data = new DataView(footprints);
+        const [count, scale, x0, z0] = [data.getUint32(4, true), data.getFloat32(12, true), data.getFloat32(16, true), data.getFloat32(20, true)];
+        const place = [];
+        const paint = [];
+        const wrap = [];
+        const tone = new T.Color();
+        const wallTones = ['#c9c4b6', '#e3e0d6', '#c2b49f', '#b7bbbb', '#b9bcb7', '#d3cbb8'];
+        const roofTones = ['#8a8b86', '#9fa3a3', '#8c6f61', '#8f9493', '#5f86a3', '#7f8c7d'];
+        for (let i = 0, at = 24; i < count; i += 1) {
+          const n = data.getUint8(at);
+          const kind = data.getUint8(at + 1) >> 2;
+          const metres = data.getUint16(at + 2, true) / 10;
+          const ring = [];
+          for (let k = 0; k < n; k += 1) {
+            ring.push(new T.Vector2(x0 + data.getUint16(at + 4 + k * 4, true) * scale, z0 + data.getUint16(at + 6 + k * 4, true) * scale));
+          }
+          at += 4 + n * 4;
+          const levels = ring.map(({ x, y }) => groundHeight(x, y));
+          const base = Math.min(...levels) - .4;
+          const top = Math.max(...levels) + Math.min(metres, 90) / 8 * 1.6;
+          const centre = ring.reduce((sum, v) => sum.add(v), new T.Vector2()).multiplyScalar(1 / n);
+          const c = Math.round((centre.x + 900) / 1800 * (columns - 1));
+          const r = Math.round((centre.y + 2000) / 2300 * (rows - 1));
+          if (c >= 0 && c < columns && r >= 0 && r < rows) mapped[r * columns + c] = 1;
+          const wall = tone.set(wallTones[kind] || wallTones[0]).multiplyScalar(.88 + roll() * .2).toArray();
+          let run = 0;
+          // Walk the ring so every wall and roof triangle faces outward and up, whichever way the outline winds.
+          const turning = ring.reduce((sum, v, k) => sum + v.x * ring[(k + 1) % n].y - ring[(k + 1) % n].x * v.y, 0);
+          if (turning > 0) ring.reverse();
+          for (let k = 0; k < n; k += 1) {
+            const a = ring[k];
+            const b = ring[(k + 1) % n];
+            const span = a.distanceTo(b);
+            place.push(a.x, base, a.y, b.x, base, b.y, b.x, top, b.y, a.x, base, a.y, b.x, top, b.y, a.x, top, a.y);
+            const [u0, u1, v1] = [run / 2.7, (run + span) / 2.7, (top - base) / 5.4];
+            wrap.push(u0, 0, u1, 0, u1, v1, u0, 0, u1, v1, u0, v1);
+            for (let v = 0; v < 6; v += 1) paint.push(...wall);
+            run += span;
+          }
+          const roof = tone.set(roofTones[kind] || roofTones[0]).multiplyScalar(.85 + roll() * .25).toArray();
+          for (const corners of T.ShapeUtils.triangulateShape(ring, [])) {
+            const [a, b, d] = corners.map(v => ring[v]);
+            if ((b.y - a.y) * (d.x - a.x) - (b.x - a.x) * (d.y - a.y) < 0) corners.reverse();
+            for (const v of corners) {
+              place.push(ring[v].x, top, ring[v].y);
+              wrap.push(0, 0);
+              paint.push(...roof);
+            }
+          }
+        }
+        const outline = new T.BufferGeometry();
+        outline.setAttribute('position', new T.Float32BufferAttribute(place, 3));
+        outline.setAttribute('uv', new T.Float32BufferAttribute(wrap, 2));
+        outline.setAttribute('color', new T.Float32BufferAttribute(paint, 3));
+        outline.computeVertexNormals();
+        const mappedTown = mesh(world, outline, townWalls.clone());
+        mappedTown.material.vertexColors = true;
+        mappedTown.receiveShadow = true;
+        townSurfaces.push(mappedTown.material);
+      }
       for (let r = 0; r < rows; r += 1) for (let c = (r % step); c < columns; c += step) {
         const share = surveyed.town[r * columns + c] / 255;
-        if (share < .35) continue;
+        // Mapped blocks already stand here; generic houses fill only the streets OpenStreetMap has not drawn.
+        if (share < .35 || mapped[r * columns + c] || mapped[r * columns + c - 1] || mapped[r * columns + c + 1]) continue;
         for (let k = share > .8 ? 2 : 1; k > 0; k -= 1) {
           const x = -900 + (c + roll() - .5) * 1800 / (columns - 1);
           const z = -2000 + (r + roll() - .5) * 2300 / (rows - 1);
@@ -1323,7 +1437,7 @@
       ripples.opacity = mode === 'night' ? .18 : .34;
       edgeLights.emissiveIntensity = mode === 'night' ? 2.9 : .62;
       litWindows.visible = mode === 'night';
-      townWalls.emissiveIntensity = mode === 'night' ? 1.4 : 0;
+      for (const surface of townSurfaces) surface.emissiveIntensity = mode === 'night' ? 1.4 : 0;
       cityLights.emissiveIntensity = mode === 'night' ? 2 : .13;
       indoorSun.intensity = mode === 'night' ? 1.7 : 3.35;
     }
