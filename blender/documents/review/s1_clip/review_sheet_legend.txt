@@ -1,5 +1,0 @@
-rows x cols (top-left first):
-matcap / top
-matcap / threequarter
-wire / top
-wire / threequarter

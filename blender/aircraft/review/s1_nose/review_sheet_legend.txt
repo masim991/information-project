@@ -1,5 +1,0 @@
-rows x cols (top-left first):
-matcap / back
-matcap / right
-matcap / fq
-matcap / fql

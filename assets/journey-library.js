@@ -8,6 +8,7 @@
   if (!canvas || !shelf) return;
 
   const buttons = [...shelf.querySelectorAll('.guide-book')];
+  const shelfModel = new URL('models/bookshelf.glb', document.currentScript.src).href;
   const load = new IntersectionObserver(entries => {
     if (!entries.some(entry => entry.isIntersecting)) return;
     load.disconnect();
@@ -110,9 +111,11 @@
     const wood = woodTexture();
     const oak = new THREE.MeshStandardMaterial({ color: '#d2b69c', map: wood, roughness: .67 });
     const darkOak = new THREE.MeshStandardMaterial({ color: '#a0836d', map: wood, roughness: .75 });
-    box(scene, 12, .2, 4.2, oak, 0, .06, .05);
-    box(scene, 12, .15, .1, darkOak, 0, -.10, 2.12);
-    box(scene, 12, .22, .11, darkOak, 0, .28, -1.25);
+    const stand = [
+      box(scene, 12, .2, 4.2, oak, 0, .06, .05),
+      box(scene, 12, .15, .1, darkOak, 0, -.10, 2.12),
+      box(scene, 12, .22, .11, darkOak, 0, .28, -1.25),
+    ];
 
     const paper = material('#e9ddbd');
     const linen = material('#ddc6a4');
@@ -124,6 +127,7 @@
     [-4.08, -2.68, -2.31, -.92, -.55, .55, .92, 2.31, 2.68, 4.08].forEach((x, index) => {
       const height = 1.56 + (index % 4) * .14;
       const book = box(scene, .25, height, .85, material(shelfFill[index % shelfFill.length]), x, .16 + height / 2, -.20);
+      stand.push(book);
       box(book, .18, .023, .009, linen, 0, height * .28, .428);
       box(book, .18, .023, .009, linen, 0, -height * .28, .428);
     });
@@ -349,6 +353,27 @@
     reduced.addEventListener('change', requestDraw);
     stateWatcher.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     buttons.forEach(button => stateWatcher.observe(button, { attributes: true, attributeFilter: ['aria-pressed'] }));
+    // Blender bookshelf (assets/models/bookshelf.glb) replaces the coded board and filler books once loaded.
+    // The five guide books stay coded: their covers are drawn per language and they carry the pull-and-open motion.
+    window.loadJourneyModel(THREE, shelfModel).then(({ scene: model }) => {
+      // Seven times scale makes the 37 cm middle shelf tall enough for a guide book lifted out of it.
+      model.scale.setScalar(7);
+      model.position.set(0, .16 - .9 * 7, -.31);
+      model.updateMatrixWorld(true);
+      const span = new THREE.Box3();
+      model.traverse(object => {
+        if (object.name.startsWith('book_')) object.visible = false;
+        if (!object.isMesh) return;
+        object.castShadow = object.name !== 'bookshelf_case';
+        object.receiveShadow = true;
+        if (!object.name.startsWith('fill_book')) return;
+        span.setFromObject(object);
+        if (span.min.y > 0 && span.min.y < 1 && books.some(({ x }) => span.max.x > x - .36 && span.min.x < x + .36)) object.visible = false;
+      });
+      stand.forEach(part => part.removeFromParent());
+      scene.add(model);
+      requestDraw();
+    }).catch(() => { /* Keep the coded shelf. */ });
     canvas.hidden = false;
     resizeWatcher.observe(canvas);
     resize();

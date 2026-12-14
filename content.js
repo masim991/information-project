@@ -532,7 +532,7 @@ const siteContent = {
     },
   },
   videos: {
-    bus: { src: 'assets/bufs-busRoad.mp4', captions: { ko: '', ja: '' } },
+    bus: { src: 'assets/bufs-bus.mp4', captions: { ko: '', ja: '' } },
     campus: {
       src: 'assets/bufs-aerial-zones.mp4',
       localizedSources: {

@@ -23,15 +23,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          lfs: true
       - uses: actions/configure-pages@v5
       - name: Assemble site without image assets
         run: |
-          mkdir -p site/assets
+          mkdir -p site/assets/models
           cp index.html interviews.html app.js content.js style.css site/
-          cp assets/*.woff2 assets/journey-flight.js assets/journey-library.js assets/journey-pen.js assets/journey-paper.css assets/three-r160.min.js site/assets/
-          cp assets/bufs-aerial-zones.mp4 assets/bufs-aerial-zones-en.mp4 assets/bufs-aerial-zones-ja.mp4 assets/bufs-busRoad.mp4 site/assets/
+          cp assets/*.woff2 assets/*.txt assets/journey-flight.js assets/journey-gltf.js assets/journey-library.js assets/journey-pen.js assets/journey-paper.css assets/three-r160.min.js site/assets/
+          cp assets/models/*.glb site/assets/models/
+          cp assets/bufs-aerial-zones.mp4 assets/bufs-aerial-zones-en.mp4 assets/bufs-aerial-zones-ja.mp4 assets/bufs-bus.mp4 site/assets/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

@@ -1025,11 +1025,12 @@
     for (const x of [-1.65,1.65]) box(desk,[.14,1.15,1.65],rail,[x,.57,0]);
     const cloth = material('#94a69a',{map:grainTexture([83,107,85],22,'fabric'),roughness:.96});
     const paper = material('#fff4d6');
-    box(desk,[1.9,.048,1.36],cloth,[0,1.302,-.04]);
+    const folder = group(desk);
+    box(folder,[1.9,.048,1.36],cloth,[0,1.302,-.04]);
     for (let i = 0; i < 5; i += 1) {
-      box(desk,[1.71,.012,1.16],paper,[.019 * i,1.335 + .009 * i,-.04 + i * .005]);
+      box(folder,[1.71,.012,1.16],paper,[.019 * i,1.335 + .009 * i,-.04 + i * .005]);
     }
-    const cover = group(desk);
+    const cover = group(folder);
     cover.position.set(-.89,1.395,-.04);
     const coverSheet = new T.PlaneGeometry(1.85, 1.31, 24, 1).rotateX(-Math.PI / 2).translate(.925, 0, 0);
     const coverCloth = cloth.clone();
@@ -1056,7 +1057,8 @@
       coverSheet.computeVertexNormals();
     }
     const ink = material('#b5c3ad');
-    for (let i = 0; i < 6; i += 1) box(desk,[i < 2 ? .65 : .92,.001,.012],ink,[.2,1.386,-.40+i*.124]);
+    for (let i = 0; i < 6; i += 1) box(folder,[i < 2 ? .65 : .92,.001,.012],ink,[.2,1.386,-.40+i*.124]);
+    let openFolder = bendCover;
     const hallTrack = smoothPath([[0,2.75,16],[0,2.71,7],[0,2.59,.8],[0,2.56,-5.7],[.45,2.8,-10.4],[.66,3.64,-14.8],[.46,4.00,-16.5]]);
     const hallTarget = smoothPath([[0,2.62,-12],[0,2.48,-14],[0,2.15,-18],[0,1.95,-19.4],[0,1.38,-19.55],[0,1.35,-19.55],[0,1.35,-19.55]]);
 
@@ -1241,7 +1243,7 @@
       const separation = (1 - (1 - clamp(p,.16,.55)) ** 3) * 4.75 + 2.29;
       for (const {panel,side} of leaves) panel.position.x = side * separation;
       const open = clamp(p,.66,.98);
-      bendCover(open * open * open * (open * (open * 6 - 15) + 10));
+      openFolder(open * open * open * (open * (open * 6 - 15) + 10));
       renderer.render(terminal,camera);
     }
 
@@ -1337,6 +1339,57 @@
       journey.toggleAttribute('data-live-camera',!canvas.hidden);
       if (!canvas.hidden) { resize(); requestDraw(); }
     });
+
+    // Blender models (assets/models/*.glb) replace the coded airliner and folder once loaded; the coded ones stay as fallback.
+    const model = name => window.loadJourneyModel(T, new URL(`models/${name}.glb`, scriptUrl).href);
+    const shade = root => root.traverse(object => { if (object.isMesh) object.castShadow = object.receiveShadow = true; });
+    model('aircraft').then(({ scene, node }) => {
+      // Modelled in metres, nose to -z; one unit here is about 1.3 m, main wheels on the coded contact point.
+      const body = new T.Group();
+      const wingSet = new T.Group();
+      for (const holder of [body, wingSet]) {
+        holder.scale.setScalar(1 / 1.3);
+        holder.position.set(0, axleY - tireRadius, mainAxleZ);
+      }
+      // Wing parts stay visible from the cabin window; the hull hides while the camera is inside.
+      for (const part of [...scene.children]) (/^(wing|flap|nacelle|pylon|fan|spinner|light)/.test(part.name) ? wingSet : body).add(part);
+      shell.clear();
+      wings.clear();
+      shell.add(body);
+      wings.add(wingSet);
+      shade(body);
+      shade(wingSet);
+      wheels.length = 0;
+      for (const [name, side] of [['gear_main_L', -1], ['gear_main_R', 1], ['gear_nose', 0]]) {
+        const strut = node(name);
+        for (const axle of strut.children.filter(child => child.name.startsWith('wheel'))) {
+          const box = new T.Box3().setFromBufferAttribute(axle.children[0].geometry.attributes.position);
+          wheels.push({ strut, axle, radius: (box.max.y - box.min.y) / 2 / 1.3, nose: !side, side });
+        }
+      }
+      for (const part of [body, wingSet]) part.traverse(object => {
+        if (!object.isMesh || reflective.includes(object.material)) return;
+        reflective.push(object.material);
+        object.material.envMap = reflections?.texture || null;
+      });
+      requestDraw();
+    }).catch(() => {});
+    model('documents').then(({ scene, node, animations }) => {
+      node('desk').visible = false;
+      // A 22 x 31 cm folder at six times scale, spine on the desk centre so it opens symmetrically.
+      scene.scale.setScalar(6);
+      scene.position.set(.1125 * 6, 1.275, -.04);
+      shade(scene);
+      folder.clear();
+      folder.add(scene);
+      const mixer = new T.AnimationMixer(scene);
+      const [clip] = animations;
+      mixer.clipAction(clip).play();
+      openFolder = amount => mixer.setTime(amount * clip.duration);
+      openFolder(0);
+      terminalPrepared = false;
+    }).catch(() => {});
+
     canvas.hidden = reduced.matches;
     journey.toggleAttribute('data-live-camera',!canvas.hidden);
     journey.removeAttribute('data-camera-loading');
