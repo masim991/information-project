@@ -885,12 +885,12 @@ function setupJourney() {
         };
         revealBook = setTimeout(finishShelfReveal, 2600);
       } else if (old.book === state.book) {
-        // Turning a page keeps the reader where they are; only a shorter page that ends above the screen pulls the view
-        // up to the book's last lines.
-        focusTarget(document.querySelector('#book-entry h3'), false);
-        if (bookReader.getBoundingClientRect().bottom < innerHeight * .75) {
-          bookReader.scrollIntoView({ block: 'end', behavior: reduced.matches ? 'instant' : 'smooth' });
-        }
+        // Turning a page keeps the reader where they are, unless the new page's start has gone above the screen:
+        // then the view moves just far enough to show that start.
+        const start = document.querySelector('#book-entry h3');
+        focusTarget(start, false);
+        const top = start?.getBoundingClientRect().top ?? 0;
+        if (top < 0) window.scrollBy({ top: top - 16, behavior: reduced.matches ? 'instant' : 'smooth' });
       } else {
         focusTarget(bookHeading, true);
       }
