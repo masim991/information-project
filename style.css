@@ -546,6 +546,20 @@ span.page-turner { visibility: hidden; }
 /* The departure folder's tabs take its contents green and start near the top, where its page begins. */
 #prepare-paper { --book-ink: #344f41; }
 #prepare-paper > .page-turners { padding-top: 60px; }
+/* The folder's khaki edge swallows a dark tab: a cream ring, a bigger bold arrow and a deeper shadow lift it off. */
+#prepare-paper .page-turner {
+  display: flex; align-items: center; justify-content: center;
+  width: 48px; height: 88px; top: calc(50vh - 44px); border: 2px solid #fffdf4; border-radius: 10px;
+  font-size: 0; opacity: 1; box-shadow: 0 0 0 1px #344f4166, 0 6px 16px #1d17106b;
+}
+/* The thin guillemet reads small on a tab this size; a thick drawn chevron reads at a glance. */
+#prepare-paper .page-turner::before {
+  content: ''; width: 14px; height: 14px; border: solid #fff8e6; border-width: 0 4px 4px 0; border-radius: 2px;
+}
+#prepare-paper .page-turner.back::before { transform: translateX(3px) rotate(135deg); }
+#prepare-paper .page-turner.onward::before { transform: translateX(-3px) rotate(-45deg); }
+#prepare-paper .page-turner:hover { background: #24402f; }
+#prepare-paper .page-turner:focus-visible { outline: 3px solid #1f6f4f; outline-offset: 3px; }
 @media (max-width: 760px) { .page-turners { display: none; } } /* phones keep the sticky pager at the bottom */
 /* Phones while reading: the five book buttons fold into one scrolling row of titles so the page starts sooner. */
 @media (max-width: 760px) {
