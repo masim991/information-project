@@ -300,15 +300,14 @@ function renderInterviews(lang) {
     people.hidden = interviews.length === 0;
   }
   for (const [index, interview] of interviews.entries()) {
-    const { country, preview, answers } = interview[lang];
+    const { country, preview, answers, name = interview.name } = interview[lang];
     const article = document.createElement('article');
     const identity = document.createElement('div');
     const person = document.createElement('div');
     const heading = document.createElement(people ? 'h2' : 'h3');
     const countryLabel = document.createElement('p');
     const excerpt = document.createElement('p');
-    heading.textContent = interview.name;
-    heading.lang = 'ko';
+    heading.textContent = name;
     countryLabel.textContent = country;
     countryLabel.className = 'story-country';
     excerpt.className = 'story-preview';
@@ -332,7 +331,7 @@ function renderInterviews(lang) {
       link.className = 'story-link story-card-link';
       link.href = `interviews.html${lang === 'ko' ? '' : `?lang=${lang}`}#${interviewId}`;
       link.textContent = copy[lang].allInterviews;
-      link.setAttribute('aria-label', `${copy[lang].allInterviews} · ${interview.name}`);
+      link.setAttribute('aria-label', `${copy[lang].allInterviews} · ${name}`);
       arrow.textContent = '→';
       arrow.setAttribute('aria-hidden', 'true');
       link.append(arrow);
@@ -344,8 +343,7 @@ function renderInterviews(lang) {
     heading.tabIndex = -1;
     const jump = document.createElement('a');
     jump.href = `#${interviewId}`;
-    jump.textContent = interview.name;
-    jump.lang = 'ko';
+    jump.textContent = name;
     people.append(jump);
     const transcript = document.createElement('dl');
     siteContent.interviewQuestions[lang].forEach((question, index) => {
@@ -757,10 +755,9 @@ function setupJourney() {
   function renderInterview(article, id) {
     const index = Number(id.split('-')[1]) - 1;
     const person = siteContent.interviews[index];
-    const { country, preview, answers } = person[lang];
+    const { country, preview, answers, name = person.name } = person[lang];
     const dict = strings();
-    const title = element('h3', person.name);
-    title.lang = 'ko';
+    const title = element('h3', name);
     const transcript = document.createElement('dl');
     siteContent.interviewQuestions[lang].forEach((question, index) => {
       transcript.append(element('dt', question), element('dd', answers[index] ?? dict.pendingAnswer));
@@ -795,7 +792,10 @@ function setupJourney() {
     const names = { campus: dict.airTitle, bus: dict.busTitle };
     const titleFor = id => {
       if (mediaPage) return names[id];
-      if (state.book === 'interviews') return siteContent.interviews[Number(id.split('-')[1]) - 1].name;
+      if (state.book === 'interviews') {
+        const person = siteContent.interviews[Number(id.split('-')[1]) - 1];
+        return person[lang].name ?? person.name;
+      }
       return cards.get(id)[lang][0];
     };
     makeReader('book', items, state.item, route, titleFor);

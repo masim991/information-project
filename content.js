@@ -768,6 +768,7 @@ const siteContent = {
       name: '에맛몬',
       flag: 'mm',
       en: {
+        name: 'Aye Myat Mon',
         country: 'Myanmar',
         preview: 'Social gatherings took getting used to, so learn about Korean culture before you come.',
         answers: [
@@ -790,6 +791,7 @@ const siteContent = {
         ],
       },
       ja: {
+        name: 'エー・ミャッ・モン',
         country: 'ミャンマー',
         preview: '打ち上げに戸惑い、韓国文化の予習を勧めます。',
         answers: [
@@ -805,6 +807,7 @@ const siteContent = {
       name: '하메드사베리 시와',
       flag: 'ir',
       en: {
+        name: 'Hamedsaberi Siwa',
         country: 'Iran',
         preview: 'Food took some getting used to, and I recommend looking into how you choose a major.',
         answers: [
@@ -827,6 +830,7 @@ const siteContent = {
         ],
       },
       ja: {
+        name: 'ハメドサベリ・シワ',
         country: 'イラン',
         preview: '食事に苦労し、専攻選びの制度は下調べを勧めます。',
         answers: [
@@ -842,6 +846,7 @@ const siteContent = {
       name: '딜푸자 조키르존 키지',
       flag: 'uz',
       en: {
+        name: 'Dilfuza Zokirjon qizi',
         country: 'Uzbekistan',
         preview: 'Studying in Korean was challenging, so I recommend learning some before you arrive.',
         answers: [
@@ -864,6 +869,7 @@ const siteContent = {
         ],
       },
       ja: {
+        name: 'ディルフザ・ゾキルジョン・キジ',
         country: 'ウズベキスタン',
         preview: '勉強で韓国語に苦労し、事前に学ぶことを勧めます。',
         answers: [
