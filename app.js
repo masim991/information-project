@@ -817,6 +817,14 @@ function setupJourney() {
     if (scroll) target.scrollIntoView({ block: 'start', behavior: reduced.matches ? 'instant' : 'smooth' });
   }
 
+  // Turning a page keeps the reader where they are, unless the new page's start has gone above the screen:
+  // then the view moves just far enough to show that start.
+  function keepPlace(start) {
+    focusTarget(start, false);
+    const top = start?.getBoundingClientRect().top ?? 0;
+    if (top < 0) window.scrollBy({ top: top - 16, behavior: reduced.matches ? 'instant' : 'smooth' });
+  }
+
   function render(focus = false, fromShelf = false, fromTerminal = false) {
     renderedUrl = location.href;
     const state = routeState();
@@ -849,8 +857,8 @@ function setupJourney() {
         ], { duration: 950, easing: 'cubic-bezier(.22,.8,.3,1)' });
       }
       if (focus) {
-        const heading = document.querySelector(sceneChanged ? '#prepare-title' : '#prepare-entry h2');
-        focusTarget(heading, !sceneChanged);
+        if (sceneChanged) focusTarget(document.querySelector('#prepare-title'), false);
+        else keepPlace(document.querySelector('#prepare-entry h2'));
       }
     }
     const previousBook = state.book && pageChanged && old.book === state.book ? captureSheet('#book-entry') : null;
@@ -885,12 +893,7 @@ function setupJourney() {
         };
         revealBook = setTimeout(finishShelfReveal, 2600);
       } else if (old.book === state.book) {
-        // Turning a page keeps the reader where they are, unless the new page's start has gone above the screen:
-        // then the view moves just far enough to show that start.
-        const start = document.querySelector('#book-entry h3');
-        focusTarget(start, false);
-        const top = start?.getBoundingClientRect().top ?? 0;
-        if (top < 0) window.scrollBy({ top: top - 16, behavior: reduced.matches ? 'instant' : 'smooth' });
+        keepPlace(document.querySelector('#book-entry h3'));
       } else {
         focusTarget(bookHeading, true);
       }

@@ -543,6 +543,9 @@ footer { margin-top: 40px; border-top: 1px solid #d5dfd4; padding-block: 21px; b
 .page-turner.back:hover { transform: translateX(-50%) scale(1.06); }
 .page-turner.onward:hover { transform: translateX(50%) scale(1.06); }
 span.page-turner { visibility: hidden; }
+/* The departure folder's tabs take its contents green and start near the top, where its page begins. */
+#prepare-paper { --book-ink: #344f41; }
+#prepare-paper > .page-turners { padding-top: 60px; }
 @media (max-width: 760px) { .page-turners { display: none; } } /* phones keep the sticky pager at the bottom */
 /* Phones while reading: the five book buttons fold into one scrolling row of titles so the page starts sooner. */
 @media (max-width: 760px) {
