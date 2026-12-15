@@ -544,7 +544,8 @@ footer { margin-top: 40px; border-top: 1px solid #d5dfd4; padding-block: 21px; b
 .page-turner.onward:hover { transform: translateX(50%) scale(1.06); }
 span.page-turner { visibility: hidden; }
 /* The departure folder's tabs take its contents green and start near the top, where its page begins. */
-#prepare-paper { --book-ink: #344f41; }
+/* z-index: the sheet (and the tab hanging off its left edge) sits above the folder's fold line (.folder-spine, z 2). */
+#prepare-paper { --book-ink: #344f41; z-index: 3; }
 #prepare-paper > .page-turners { padding-top: 60px; }
 /* The folder's khaki edge swallows a dark tab: a cream ring, a bigger bold arrow and a deeper shadow lift it off. */
 #prepare-paper .page-turner {
