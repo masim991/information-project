@@ -850,7 +850,7 @@ const siteContent = {
         country: 'Uzbekistan',
         preview: 'Studying in Korean was challenging, so I recommend learning some before you arrive.',
         answers: [
-          null,
+          'I thought the culture in Korea wouldn’t feel very different from Uzbekistan, so studying abroad wouldn’t be too hard on me. That’s why I decided to study in Korea.',
           'I didn’t notice a big cultural difference. Korean was the biggest challenge in my studies. I wasn’t used to the language yet, which made studying difficult.',
           'I’d recommend Haeundae and Gwangalli beaches. There are lots of good restaurants and cafés nearby, so they’re great places to go with friends. My favorite time to go is in the evening, when you can take a slow walk by the sea together.',
           'I think the university library is the nicest spot. It’s well set up and has good heating and air conditioning, so it was always comfortable. I went there often.',
@@ -861,7 +861,7 @@ const siteContent = {
         country: '우즈베키스탄',
         preview: '한국어로 공부가 힘들어 미리 배우길 권해요.',
         answers: [
-          null,
+          '한국과 우즈베키스탄의 문화 차이가 크지 않아서 유학하는 데 부담이 없을 거라 생각하고 한국으로의 유학을 결정했어요.',
           '문화 차이는 크게 느끼지 않았어요. 공부할 때는 한국어가 가장 큰 어려움이었어요. 한국어가 아직 익숙하지 않다 보니 공부하는 데 불편한 점이 많았어요.',
           '해운대와 광안리 해수욕장을 추천하고 싶어요. 주변에 맛집과 카페가 많아서 친구들과 같이 가기 좋아요. 저녁에 친구들과 바다를 보면서 천천히 걸어 보세요. 제가 특히 추천하고 싶은 시간이에요.',
           '저는 학교 도서관이 가장 예쁘다고 생각해요. 시설이 잘 꾸며져 있고 냉난방도 잘돼서 편하게 이용할 수 있었어요. 그래서 학교에서 자주 찾는 곳이었어요.',
@@ -873,7 +873,7 @@ const siteContent = {
         country: 'ウズベキスタン',
         preview: '勉強で韓国語に苦労し、事前に学ぶことを勧めます。',
         answers: [
-          null,
+          '韓国とウズベキスタンは文化の違いがそれほど大きくないので、留学しても負担は少ないだろうと思い、韓国への留学を決めました。',
           '文化の違いはあまり感じませんでした。勉強するうえで一番大変だったのは韓国語です。まだ韓国語に慣れていなかったので、勉強で困ることが多かったです。',
           '海雲台と広安里のビーチをおすすめします。周辺にはおいしいお店やカフェが多く、友達と行くのにぴったりです。夕方、友達と海を眺めながらのんびり歩いてみてください。私が特におすすめしたい時間帯です。',
           '大学の図書館が一番きれいだと思います。設備が整っていて、冷暖房もよく効いているので快適でした。学内でよく足を運ぶ場所でしたね。',
