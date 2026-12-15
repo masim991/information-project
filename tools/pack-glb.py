@@ -13,7 +13,8 @@ MODELS = {'aircraft': 'aircraft/aircraft.glb'}
 MODELS.update({name: f'env3/{name}.glb' for name in ('documents', 'bookshelf', 'desk', 'hangar', 'tower')})
 # Background textures from blender/env: source, target, longest side.
 TEXTURES = [('env3/trees.png', 'trees.webp', 1024), ('env/terrazzo_color.jpg', 'terrazzo.webp', 1024),
-            ('env2/canopy.jpg', 'canopy.webp', 1024), ('env2/canopy_height.png', 'canopy-height.webp', 512)]
+            ('env2/canopy.jpg', 'canopy.webp', 1024), ('env2/canopy_height.png', 'canopy-height.webp', 512),
+            ('env3/asphalt.jpg', 'asphalt.webp', 1024), ('env3/concrete.jpg', 'concrete.webp', 512)]
 
 
 def read_glb(path):

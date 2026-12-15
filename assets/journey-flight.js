@@ -579,6 +579,7 @@ float groundNoise(vec2 p) {
     });
     if (distantCanopy.length) {
       const woods = instances(world, material('#ffffff', { roughness: 1, flatShading: true }), distantCanopy, new T.IcosahedronGeometry(1, 0));
+      woods.userData.distant = true;
       const leaf = new T.Color();
       // Korean hill forest: pine and oak greens, a few browner crowns.
       distantCanopy.forEach((_, index) => woods.setColorAt(index, leaf.setHSL(.23 + roll() * .09, .24 + roll() * .12, .13 + roll() * .07)));
@@ -597,7 +598,6 @@ float groundNoise(vec2 p) {
         return shape;
       };
       const foliage = new T.MeshStandardMaterial({ map: atlas, color: '#aab5a2', alphaTest: .5, side: T.DoubleSide, roughness: .95 });
-      const outline = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: atlas, alphaTest: .5 });
       const cells = [[], [], [], []];
       canopyGroups.forEach((trees, kind) => trees.forEach(([x, top, z, width], i) => {
         const tree = width / .62;
@@ -606,9 +606,9 @@ float groundNoise(vec2 p) {
         cells[cell].push([x, top - tree * .55, z, height * .5 * (i % 2 ? 1 : -1), height, height * .5]);
       }));
       cells.forEach((trees, cell) => {
+        // No tree grows inside the ~48-unit shadow box around the airliner, so the cards skip the shadow pass.
         const forest = instances(world, foliage, trees, card(cell));
-        forest.castShadow = true;
-        forest.customDepthMaterial = outline;
+        forest.userData.distant = true;
       });
       roundCrowns.forEach(crown => crown.removeFromParent());
       requestDraw();
@@ -729,7 +729,7 @@ float groundNoise(vec2 p) {
         outline.computeVertexNormals();
         const mappedTown = mesh(world, outline, townWalls.clone());
         mappedTown.material.vertexColors = true;
-        mappedTown.receiveShadow = true;
+        mappedTown.userData.distant = true;
         townSurfaces.push(mappedTown.material);
       }
       for (let r = 0; r < rows; r += 1) for (let c = (r % step); c < columns; c += step) {
@@ -762,7 +762,7 @@ float groundNoise(vec2 p) {
         town.setColorAt(index, tint.set(paint[Math.floor(roll() * paint.length)]).multiplyScalar(.85 + roll() * .2));
       });
       doll.rotation.set(0, 0, 0);
-      town.receiveShadow = true;
+      town.userData.distant = true;
       world.add(town);
     }
     const clouds = group(world);
@@ -1025,6 +1025,21 @@ float groundNoise(vec2 p) {
     const concreteGrain = grainTexture([168,170,163],15);
     concreteGrain.repeat.set(6,40);
     const concrete = material('#c2c4bc', { map: concreteGrain, roughness: .88 });
+    // CC0 photo scans (blender/env3/SOURCES.md) take over from the painted grain once loaded: worn asphalt about
+    // 3 units (4 m) a tile on the runway, slab concrete on the aprons.
+    for (const [name, surface, across, along, tint] of [['asphalt', runway, 14, 250, '#d2d4d2'], ['concrete', concrete, 6, 40, '#d6d6d0']]) {
+      new T.TextureLoader().load(new URL(`models/${name}.webp`, scriptUrl).href, scan => {
+        scan.colorSpace = T.SRGBColorSpace;
+        scan.wrapS = scan.wrapT = T.RepeatWrapping;
+        scan.repeat.set(across, along);
+        scan.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        surface.map = scan;
+        if (surface.bumpMap) surface.bumpMap = scan;
+        surface.color.set(tint);
+        surface.needsUpdate = true;
+        requestDraw();
+      });
+    }
     const taxiway = material('#767c7a', { map: runwayGrain, roughness: .86 });
     const yellowPaint = material('#d9b437', { roughness: .8 });
     for (const [size, place] of [
@@ -1356,7 +1371,8 @@ float groundNoise(vec2 p) {
     sun.shadow.normalBias = .035;
     world.add(sun.target);
     world.traverse(object => {
-      if (object.isMesh && !object.castShadow && object.material !== sea) object.receiveShadow = true;
+      // Woods and towns lie far outside the shadow box; skipping shadow lookups there saves fill on phones.
+      if (object.isMesh && !object.castShadow && object.material !== sea && !object.userData.distant) object.receiveShadow = true;
     });
 
     const pmrem = new T.PMREMGenerator(renderer);
@@ -1567,7 +1583,20 @@ float groundNoise(vec2 p) {
         drawFlight();
         if (!terminalPrepared && typeof renderer.compileAsync === 'function') {
           terminalPrepared = true;
+          // Outdoor scene too: every material compiles in the background, so no part stalls a frame the first time
+          // it comes into view.
+          // Hull and gear hide while the camera is in the cabin; show them for the compile so they are ready too, and
+          // upload every texture now rather than on first sight.
+          const hidden = [shell, cabin, ...wheels.map(wheel => wheel.strut)].filter(part => !part.visible);
+          hidden.forEach(part => { part.visible = true; });
+          for (const scene of [world, terminal]) scene.traverse(object => {
+            for (const surface of [object.material].flat()) for (const key of ['map', 'bumpMap', 'normalMap', 'roughnessMap', 'emissiveMap']) {
+              if (surface?.[key]?.image) renderer.initTexture(surface[key]);
+            }
+          });
+          renderer.compileAsync(world, camera).catch(() => {});
           renderer.compileAsync(terminal, camera).catch(() => {});
+          hidden.forEach(part => { part.visible = false; });
         }
         if (drifting || moving) requestDraw();
       }
@@ -1692,6 +1721,8 @@ float groundNoise(vec2 p) {
         tile.needsUpdate = true;
       });
       loadFolder();
+      // Late arrivals (terrain, woods, towns, hangars) get compiled once they are all in.
+      setTimeout(() => { terminalPrepared = false; requestDraw(); }, 6000);
     };
     const loadFolder = () => model('documents').then(({ scene, node, animations }) => {
       node('desk').visible = false;
